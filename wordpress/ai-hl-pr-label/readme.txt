@@ -4,7 +4,7 @@ Tags: ai, disclosure, attribution, transparency, label
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,8 @@ The label does not show compliance with Article 50 of the EU AI Act. If you have
 * involvement: assisted, modified or generated
 * variant: banner, banner-reversed, text, strip, badge, badge-light or icon
 * spelling: uk (Human Labour) or us (Human Labor); the site default is set under Settings
+* eu: yes to put the European Commission's icon first (EU mode, Article 50); the icon follows involvement: assisted gives the basic "AI" icon, modified "AI modified", generated "AI generated"
+* eu_colour: black, white, black-50 or white-50
 * review: verified, checked or none
 * statement: yes or no (show the written statement under the label)
 * reviewer: defaults to the post author's display name
@@ -53,6 +55,9 @@ No. The label names the inputs AI relies on; it does not quantify them for a par
 Jamie Cross, University of Glasgow. The artwork is CC BY 4.0. See https://github.com/AI-HL-PR/label
 
 == Changelog ==
+
+= 1.2.0 =
+* EU mode: the Commission's icon beside the label, as a setting, a per-post option and a shortcode attribute. Needs the Commission's icon files in assets/eu/.
 
 = 1.1.0 =
 * Label files traced from the original artwork.

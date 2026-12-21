@@ -3,7 +3,7 @@
  * Plugin Name:       AI uses Human Labour and Planetary Resources (AI-HL-PR) label
  * Plugin URI:        https://github.com/AI-HL-PR/label
  * Description:       Adds the AI-HL-PR attribution label, a disclosure statement and machine-readable metadata to posts and pages made with AI.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Jamie Cross, University of Glasgow
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AIHLPR_VERSION', '1.1.0' );
+define( 'AIHLPR_VERSION', '1.2.0' );
 define( 'AIHLPR_PHRASE', 'AI uses Human Labour and Planetary Resources' );
 define( 'AIHLPR_PHRASE_US', 'AI uses Human Labor and Planetary Resources' );
 define( 'AIHLPR_SPEC', 'https://github.com/AI-HL-PR/label' );
@@ -60,6 +60,29 @@ function aihlpr_involvements() {
 	);
 }
 
+/* EU mode: the European Commission's icon for each kind of involvement. The
+ * files are the Commission's, copied into assets/eu/ by tools/build_assets.py
+ * when they are present in the repository. */
+function aihlpr_eu_kind( $involvement ) {
+	$map = array( 'assisted' => 'basic', 'modified' => 'modified', 'generated' => 'generated' );
+	return isset( $map[ $involvement ] ) ? $map[ $involvement ] : 'basic';
+}
+
+function aihlpr_eu_alt( $kind ) {
+	$alt = array( 'basic' => 'Made with AI', 'modified' => 'Modified with AI', 'generated' => 'Generated with AI' );
+	return $alt[ $kind ];
+}
+
+function aihlpr_eu_file( $kind, $colour ) {
+	foreach ( array( 'svg', 'png' ) as $ext ) {
+		$f = 'eu/eu-ai-' . $kind . '-' . $colour . '.' . $ext;
+		if ( file_exists( plugin_dir_path( __FILE__ ) . 'assets/' . $f ) ) {
+			return $f;
+		}
+	}
+	return '';
+}
+
 function aihlpr_iptc( $involvement ) {
 	$map = array(
 		'assisted'  => 'http://cv.iptc.org/newscodes/digitalsourcetype/composite',
@@ -77,6 +100,7 @@ function aihlpr_defaults() {
 		'resources' => 'energy, water, minerals and land',
 		'kind'      => 'post',
 		'spelling'  => 'uk',
+		'eu'        => 'no',
 	);
 }
 
@@ -172,6 +196,9 @@ function aihlpr_jsonld( $a, $post = null ) {
 	if ( '' !== $a['parts'] ) {
 		$o['aihlpr:parts'] = $a['parts'];
 	}
+	if ( 'yes' === $a['eu'] ) {
+		$o['aihlpr:euIcon'] = aihlpr_eu_kind( $a['involvement'] );
+	}
 	$o['aihlpr:review']    = $a['review'];
 	$o['aihlpr:statement'] = aihlpr_statement( $a );
 	return wp_json_encode( $o, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG );
@@ -198,6 +225,8 @@ function aihlpr_normalise( $atts, $post = null ) {
 			'resources'   => aihlpr_option( 'resources' ),
 			'statement'   => 'yes',
 			'spelling'    => aihlpr_option( 'spelling' ),
+			'eu'          => aihlpr_option( 'eu' ),
+			'eu_colour'   => 'black',
 		),
 		$atts,
 		'aihlpr'
@@ -210,6 +239,10 @@ function aihlpr_normalise( $atts, $post = null ) {
 	}
 	if ( 'us' !== $a['spelling'] ) {
 		$a['spelling'] = 'uk';
+	}
+	$a['eu'] = in_array( $a['eu'], array( 'yes', '1', 'true' ), true ) ? 'yes' : 'no';
+	if ( ! in_array( $a['eu_colour'], array( 'black', 'white', 'black-50', 'white-50' ), true ) ) {
+		$a['eu_colour'] = 'black';
 	}
 	if ( ! in_array( $a['review'], array( 'verified', 'checked', 'none' ), true ) ) {
 		$a['review'] = 'verified';
@@ -227,10 +260,22 @@ function aihlpr_render( $a ) {
 	$variants = aihlpr_variants();
 	$v        = $variants[ $a['variant'] ];
 	$src      = plugins_url( 'assets/' . aihlpr_file( $a['variant'], $a['spelling'] ), __FILE__ );
-	$html     = '<figure class="ai-hl-pr ai-hl-pr--' . esc_attr( $a['variant'] ) . '">';
-	$html    .= '<a href="' . esc_url( AIHLPR_SPEC ) . '" rel="noopener">';
-	$html    .= '<img src="' . esc_url( $src ) . '" height="' . (int) $v['height'] . '" alt="' . esc_attr( aihlpr_alt( $a ) ) . '" loading="lazy" decoding="async">';
-	$html    .= '</a>';
+	$label    = '<a href="' . esc_url( AIHLPR_SPEC ) . '" rel="noopener">'
+		. '<img src="' . esc_url( $src ) . '" height="' . (int) $v['height'] . '" alt="' . esc_attr( aihlpr_alt( $a ) ) . '" loading="lazy" decoding="async">'
+		. '</a>';
+	$html = '<figure class="ai-hl-pr ai-hl-pr--' . esc_attr( $a['variant'] ) . '">';
+	$eu   = 'yes' === $a['eu'] ? aihlpr_eu_file( aihlpr_eu_kind( $a['involvement'] ), $a['eu_colour'] ) : '';
+	if ( 'yes' === $a['eu'] && '' === $eu ) {
+		$html .= '<!-- AI-HL-PR: EU mode is on, but the European Commission\'s icon files are not in assets/eu/. -->';
+	}
+	if ( '' !== $eu ) {
+		$kind  = aihlpr_eu_kind( $a['involvement'] );
+		$html .= '<div class="ai-hl-pr__row">'
+			. '<img class="ai-hl-pr__eu" src="' . esc_url( plugins_url( 'assets/' . $eu, __FILE__ ) ) . '" height="' . (int) max( 32, $v['height'] ) . '" alt="' . esc_attr( aihlpr_eu_alt( $kind ) ) . '">'
+			. $label . '</div>';
+	} else {
+		$html .= $label;
+	}
 	if ( 'no' !== $a['statement'] ) {
 		$html .= '<figcaption class="ai-hl-pr__statement">' . esc_html( aihlpr_statement( $a ) ) . '</figcaption>';
 	}
@@ -255,7 +300,7 @@ function aihlpr_post_atts( $post ) {
 		return null;
 	}
 	$atts = array();
-	foreach ( array( 'involvement', 'tools', 'tasks', 'parts', 'review', 'variant' ) as $k ) {
+	foreach ( array( 'involvement', 'tools', 'tasks', 'parts', 'review', 'variant', 'eu' ) as $k ) {
 		$val = get_post_meta( $post->ID, '_aihlpr_' . $k, true );
 		if ( '' !== $val && null !== $val ) {
 			$atts[ $k ] = $val;
@@ -296,6 +341,9 @@ function aihlpr_head() {
 	}
 	echo "\n<meta name=\"ai-hl-pr\" content=\"" . esc_attr( aihlpr_phrase( $a['spelling'] ) ) . "\">\n";
 	echo '<meta name="ai-hl-pr:involvement" content="' . esc_attr( $a['involvement'] ) . "\">\n";
+	if ( 'yes' === $a['eu'] ) {
+		echo '<meta name="ai-hl-pr:eu-icon" content="' . esc_attr( aihlpr_eu_kind( $a['involvement'] ) ) . "\">\n";
+	}
 	echo '<meta name="ai-hl-pr:spec" content="' . esc_url( AIHLPR_SPEC ) . "\">\n";
 	echo '<script type="application/ld+json">' . aihlpr_jsonld( $a, $post ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON_HEX_TAG encoded.
 }
@@ -308,6 +356,7 @@ function aihlpr_styles() {
 		'ai-hl-pr',
 		'.ai-hl-pr{margin:2em 0 1em;padding-top:1em;border-top:1px solid rgba(0,0,0,.15)}'
 		. '.ai-hl-pr img{height:auto;max-width:100%;display:block}'
+		. '.ai-hl-pr__row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ai-hl-pr__row a{flex:1 1 auto;min-width:0}.ai-hl-pr__eu{flex:none;width:auto}'
 		. '.ai-hl-pr--badge img,.ai-hl-pr--badge-light img{height:20px;width:auto}'
 		. '.ai-hl-pr__statement{font-size:.85em;line-height:1.5;margin-top:.75em;opacity:.85}'
 	);
@@ -358,6 +407,8 @@ function aihlpr_meta_box( $post ) {
 	}
 	echo '</select></p>';
 
+	echo '<p><label><input type="checkbox" name="aihlpr_eu" value="1" ' . checked( $get( 'eu' ), 'yes', false ) . '> ' . esc_html__( 'Show the EU icon (Article 50)', 'ai-hl-pr' ) . '</label></p>';
+
 	echo '<p><label for="aihlpr_variant">' . esc_html__( 'Label style', 'ai-hl-pr' ) . '</label><br><select id="aihlpr_variant" name="aihlpr_variant" style="width:100%">';
 	echo '<option value="">' . esc_html__( 'Site default', 'ai-hl-pr' ) . '</option>';
 	foreach ( aihlpr_variants() as $k => $v ) {
@@ -377,6 +428,7 @@ function aihlpr_save_post( $post_id ) {
 		return;
 	}
 	update_post_meta( $post_id, '_aihlpr_enabled', isset( $_POST['aihlpr_enabled'] ) ? '1' : '' );
+	update_post_meta( $post_id, '_aihlpr_eu', isset( $_POST['aihlpr_eu'] ) ? 'yes' : '' );
 	foreach ( array( 'involvement', 'tools', 'tasks', 'parts', 'review', 'variant' ) as $k ) {
 		$val = isset( $_POST[ 'aihlpr_' . $k ] ) ? sanitize_text_field( wp_unslash( $_POST[ 'aihlpr_' . $k ] ) ) : '';
 		update_post_meta( $post_id, '_aihlpr_' . $k, $val );
@@ -405,6 +457,7 @@ function aihlpr_sanitize_settings( $in ) {
 	$out['variant']   = isset( $in['variant'], $variants[ $in['variant'] ] ) ? $in['variant'] : 'banner';
 	$out['position']  = isset( $in['position'] ) && 'top' === $in['position'] ? 'top' : 'bottom';
 	$out['spelling']  = isset( $in['spelling'] ) && 'us' === $in['spelling'] ? 'us' : 'uk';
+	$out['eu']        = ! empty( $in['eu'] ) ? 'yes' : 'no';
 	foreach ( array( 'labour', 'resources', 'kind' ) as $k ) {
 		$out[ $k ] = isset( $in[ $k ] ) ? sanitize_text_field( $in[ $k ] ) : '';
 	}
@@ -436,6 +489,12 @@ function aihlpr_settings_page() {
 	echo '<tr><th scope="row">' . esc_html__( 'Spelling', 'ai-hl-pr' ) . '</th><td>';
 	foreach ( array( 'uk' => 'UK: Human Labour', 'us' => 'US: Human Labor' ) as $k => $label ) {
 		echo '<label style="margin-right:1em"><input type="radio" name="aihlpr_settings[spelling]" value="' . esc_attr( $k ) . '" ' . checked( aihlpr_option( 'spelling' ), $k, false ) . '> ' . esc_html( $label ) . '</label>';
+	}
+	echo '</td></tr>';
+
+	echo '<tr><th scope="row">' . esc_html__( 'EU icon', 'ai-hl-pr' ) . '</th><td><label><input type="checkbox" name="aihlpr_settings[eu]" value="1" ' . checked( aihlpr_option( 'eu' ), 'yes', false ) . '> ' . esc_html__( 'Show the European Commission\'s icon first by default (EU mode, Article 50)', 'ai-hl-pr' ) . '</label>';
+	if ( ! aihlpr_eu_file( 'basic', 'black' ) ) {
+		echo '<p class="description">' . esc_html__( 'The Commission\'s icon files are not in this copy of the plugin (assets/eu/). Until they are added, the label is shown without them.', 'ai-hl-pr' ) . '</p>';
 	}
 	echo '</td></tr>';
 

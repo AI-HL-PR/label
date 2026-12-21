@@ -34,6 +34,9 @@ The matching [IPTC Digital Source Type](https://cv.iptc.org/newscodes/digitalsou
 
 IPTC has no term for human-made work produced with AI assistance, so `assisted` maps to the broadest honest term, `composite`. C2PA requires a source type on the first ("created") action, so one is always needed there. Optional elsewhere.
 
+### euIcon
+When the European Commission's icon is shown beside the label (EU mode), which one: `basic`, `modified` or `generated`. Optional.
+
 ### tools
 Names of the AI tools or models used. Text or a list of text. Optional.
 
@@ -87,6 +90,7 @@ For a quick, crawlable signal in the `<head>`:
 ```html
 <meta name="ai-hl-pr" content="AI uses Human Labour and Planetary Resources">
 <meta name="ai-hl-pr:involvement" content="assisted">
+<meta name="ai-hl-pr:eu-icon" content="basic">          <!-- EU mode only -->
 <meta name="ai-hl-pr:spec" content="https://github.com/AI-HL-PR/label">
 ```
 

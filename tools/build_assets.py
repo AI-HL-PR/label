@@ -107,6 +107,38 @@ def invert_text_badge(name, phrase, src):
     badge(name, phrase, src, "#ffffff", "#000000", outline="#000000")
 
 
+# ------------------------------------------------------------- EU icons ----
+EU_NAMES = {"LABEL_AI": "basic", "LABEL_AI GENERATED": "generated", "LABEL_AI MODIFIED": "modified"}
+
+
+def eu_icon_files():
+    """The European Commission's icon files, if they have been added to the
+    repository (eu-icons/ or the root), as {(kind, colour): path}."""
+    import re
+    found = {}
+    for folder in (os.path.join(ROOT, "eu-icons"), ROOT):
+        if not os.path.isdir(folder):
+            continue
+        for f in sorted(os.listdir(folder)):
+            m = re.match(r"^(LABEL_AI(?: GENERATED| MODIFIED)?)_(black|white)( transparent)?\.(png|svg)$", f)
+            if m:
+                key = (EU_NAMES[m.group(1)], m.group(2) + (m.group(3) or ""))
+                # prefer SVG over PNG when both exist
+                if key not in found or f.endswith(".svg"):
+                    found[key] = os.path.join(folder, f)
+    return found
+
+
+def eu_icons():
+    import base64
+    out = {}
+    for (kind, colour), path in eu_icon_files().items():
+        mime = "image/svg+xml" if path.endswith(".svg") else "image/png"
+        with open(path, "rb") as fh:
+            out[f"{kind}|{colour}"] = f"data:{mime};base64," + base64.b64encode(fh.read()).decode()
+    return out
+
+
 # ------------------------------------------------------------------ main ----
 def main():
     os.chdir(ROOT)
@@ -156,6 +188,9 @@ def main():
     with open(os.path.join(gen, "template.html"), encoding="utf-8") as fh:
         page = fh.read()
     page = page.replace("/*__LABELS__*/", json.dumps(labels).replace("</", "<\\/"))
+    eu = eu_icons()
+    page = page.replace("/*__EU_ICONS__*/", json.dumps(eu) if eu else "null")
+    print("EU icons embedded:", len(eu) if eu else "none found (generator shows a placeholder)")
     with open(os.path.join(gen, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(page)
     print("wrote generator/index.html")
@@ -168,7 +203,15 @@ def main():
     for f in os.listdir(ASSETS):
         if f.endswith(".svg") and not f.startswith("icon-reversed"):
             shutil.copy(os.path.join(ASSETS, f), os.path.join(wp, f))
-    print("copied assets into wordpress plugin")
+    eu_files = eu_icon_files()
+    if eu_files:
+        os.makedirs(os.path.join(wp, "eu"))
+        for (kind, colour), path in eu_files.items():
+            ext = os.path.splitext(path)[1]
+            shutil.copy(path, os.path.join(wp, "eu", f"eu-ai-{kind}-{colour.replace(' transparent', '-50')}{ext}"))
+            if colour == "black":   # LaTeX uses the black icons; PNG works in all engines
+                shutil.copy(path, os.path.join(ROOT, "latex", f"eu-ai-{kind}{ext}"))
+    print("copied assets into wordpress plugin", "(with EU icons)" if eu_files else "")
 
 
 if __name__ == "__main__":

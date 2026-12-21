@@ -33,6 +33,8 @@ In the document:
 | `\aihlprstatement` | The disclosure statement as a paragraph |
 | `\aihlprstatementtext` | The statement text alone, for captions or footnotes |
 
+**EU mode.** `\aihlprsetup{eu = generated}` (or `basic`, `modified`) puts the European Commission's icon in front of the banner, strip or label, at the same height. Copy the Commission's black icons next to your document as `eu-ai-basic.png`, `eu-ai-modified.png` and `eu-ai-generated.png` (the build script does this for you once the files are in the repository). Without them, LaTeX prints a warning and the label alone. The PDF metadata gains `AIHLPREUIcon`.
+
 Other keys: `labour = {...}` and `resources = {...}` change what is acknowledged; `statement = {...}` replaces the whole statement with your own wording; `metadata = false` stops the PDF metadata.
 
 With `hyperref`, the PDF gets four extra document information entries, readable with `pdfinfo -custom` or any PDF library:
