@@ -2,13 +2,18 @@
 
 **An open attribution icon and label for acknowledging the use of AI**
 
+[![AI uses Human Labour and Planetary Resources](assets/badge.svg)](https://github.com/AI-HL-PR/label)
+[![AI uses Human Labor and Planetary Resources](assets/badge-us.svg)](https://github.com/AI-HL-PR/label)
+
+**[Make your label →](https://ai-hl-pr.github.io/label/generator/)** label, alt text, disclosure statement and metadata in one page.
+
 ![AI uses Human Labour and Planetary Resources](AI-HL-PR-D-web-strip.jpg)
 
 ---
 
 ## Why this label exists
 
-In 2026 the European Commission released a set of icons for creators, publishers and other users of generative AI to mark whether content is fully AI-generated, partly AI-modified, or AI-assisted. The icons were designed to support Article (50) of the EU AI Act and to help people recognise artificially generated material, protect public trust and reduce misinformation ([European Commission, 2026](https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content)).
+In 2026 the European Commission released a set of icons for creators, publishers and other users of generative AI to mark whether content is fully AI-generated, partly AI-modified, or AI-assisted. The icons were designed to support Article 50 of the EU AI Act and to help people recognise artificially generated material, protect public trust and reduce misinformation ([European Commission, 2026](https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content)).
 
 But these icons and others like them stop short. They say nothing about the conditions required to generate this content.
 
@@ -21,7 +26,7 @@ AI is not immaterial. The use of every model, every query and every generative o
 
 This alternative label (AI-HL-PR) moves attribution from the **artefact** to the **supply chain**. 
 
-The language adapts a phrase from Kate Crawford and Vladen Joler's 2018 Atlas of AI project, which set out to create an anatomical map of "human labor, data and planetary resources used in AI-enabled applicances". AI-HL-PR turns this phrase into a visible, transparent labelling initiative. Saying "AI uses Human Labour and Planetary Resources" offers a small, visible way to recognise that a piece of work made with AI drew on other people's labour and on the planet's finite material resources.
+The language adapts a phrase from Kate Crawford and Vladan Joler's 2018 project *Anatomy of an AI System*, which mapped the Amazon Echo as "an anatomical map of human labor, data and planetary resources". AI-HL-PR turns this phrase into a visible, transparent labelling initiative. Saying "AI uses Human Labour and Planetary Resources" offers a small, visible way to recognise that a piece of work made with AI drew on other people's labour and on the planet's finite material resources.
 
 ## What the label does (and does not) claim
 
@@ -51,7 +56,49 @@ The language adapts a phrase from Kate Crawford and Vladen Joler's 2018 Atlas of
 | **Icon (black)** | [`AI-HL-PR-icon-black.png`](AI-HL-PR-icon-black.png) | Black cube on its own | Compact mark |
 | **Icon (reversed)** | [`AI-HL-PR-icon-reversed.png`](AI-HL-PR-icon-reversed.png) | White cube in a black square | Compact mark on dark or busy backgrounds |
 
+### US spelling: "AI uses Human Labor and Planetary Resources"
+
+Each variant also comes in US spelling. These are the same artwork with the "u" removed from "Labour", so the lettering, cube and proportions are identical. The icons carry no words and serve both.
+
+| Variant | UK file | US file |
+|---|---|---|
+| **A. Icon + text** | [`AI-HL-PR-A-icon-text.png`](AI-HL-PR-A-icon-text.png) | [`AI-HL-PR-US-A-icon-text.png`](AI-HL-PR-US-A-icon-text.png) |
+| **B. Icon + banner** | [`AI-HL-PR-B-icon-banner.png`](AI-HL-PR-B-icon-banner.png) | [`AI-HL-PR-US-B-icon-banner.png`](AI-HL-PR-US-B-icon-banner.png) |
+| **C. Reversed icon + banner** | [`AI-HL-PR-C-reversed-banner.png`](AI-HL-PR-C-reversed-banner.png) | [`AI-HL-PR-US-C-reversed-banner.png`](AI-HL-PR-US-C-reversed-banner.png) |
+| **D. Web strip** | [`AI-HL-PR-D-web-strip.jpg`](AI-HL-PR-D-web-strip.jpg) | [`AI-HL-PR-US-D-web-strip.jpg`](AI-HL-PR-US-D-web-strip.jpg) |
+
+### Vector (SVG) versions
+
+Every variant above, in both spellings, is in [`assets/`](assets/) as SVG, traced from these images: same shapes, same lettering, scalable to any size. File names follow the variant: `label-text`, `label-banner`, `label-banner-reversed`, `label-strip`, `icon-black`, `icon-reversed`, with `-us` for US spelling.
+
 The two icon-only files can be used as compact marks, as long as the full label text appears nearby, for example in a caption, colophon or acknowledgements section.
+
+## Tools
+
+| Tool | What it does | Where |
+|---|---|---|
+| **Generator** | Choose how AI was involved and what it did; get the label, alt text, a disclosure statement, and ready-to-paste HTML, Markdown, LaTeX, WordPress, JSON-LD, C2PA and meta-tag snippets. Runs in the browser; nothing is sent anywhere. | [ai-hl-pr.github.io/label/generator](https://ai-hl-pr.github.io/label/generator/) · [`generator/`](generator/) |
+| **Vector files** | SVG versions of every variant, in UK and US spelling, traced from the original artwork. | [`assets/`](assets/) |
+| **README badge** | A shields.io-style badge for repositories and websites. | below |
+| **LaTeX package** | `\usepackage{aihlpr}` (or `[us]`): the original artwork as vector PDF, a statement built from your settings, and the disclosure written into the PDF's metadata. | [`latex/`](latex/) |
+| **WordPress plugin** | An "AI use" panel on posts and pages, an `[aihlpr]` shortcode, and JSON-LD in the page head. | [`wordpress/`](wordpress/) |
+| **Metadata vocabulary** | The `aihlpr:` terms for JSON-LD, meta tags, C2PA Content Credentials and PDF metadata, so the disclosure survives copy-and-paste. | [`METADATA.md`](METADATA.md) |
+
+### Badge
+
+![AI uses Human Labour and Planetary Resources](assets/badge.svg) ![AI uses Human Labour and Planetary Resources](assets/badge-light.svg)
+
+![AI uses Human Labor and Planetary Resources](assets/badge-us.svg) ![AI uses Human Labor and Planetary Resources](assets/badge-light-us.svg)
+
+The badges use the label's own lettering and reversed icon, cut from variant B.
+
+```markdown
+[![AI uses Human Labour and Planetary Resources](https://ai-hl-pr.github.io/label/assets/badge.svg)](https://github.com/AI-HL-PR/label)
+```
+
+Swap `badge.svg` for `badge-light.svg`, `badge-us.svg` or `badge-light-us.svg`.
+
+To rebuild the US images, the SVGs, the badges, the LaTeX PDFs, the generator and the plugin's copies from the original images: `python3 tools/build_assets.py` (needs `opencv-python-headless`, `potracer` and `rsvg-convert`).
 
 ## Using the label alongside the EU icons
 
@@ -76,6 +123,27 @@ For convenience, this repository includes the Commission's icons in PNG format, 
 Each icon comes in four colour versions, following the Commission's set. Use black on light backgrounds and white on dark ones. The 50% transparent versions are for placing over images or video.
 
 These icons are the work of the European Commission, not of this project. The Commission makes them free for anyone to use and does not require attribution. Using them does not by itself show compliance with Article 50 of the AI Act, and using them as a non-signatory does not signal that you follow the Commission's Code of Practice. For the official files (including SVG) and guidance, see the [European Commission's page](https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content).
+
+### EU mode
+
+The [generator](https://ai-hl-pr.github.io/label/generator/), the WordPress plugin (`eu="yes"`) and the LaTeX package (`eu=...`) have an EU mode. It puts the Commission's icon first, chosen to match how AI was involved, with the AI-HL-PR label beside it as the text label:
+
+| How AI was involved | EU icon |
+|---|---|
+| AI-assisted | Basic icon ("AI") |
+| Partly AI-modified | "AI modified" |
+| Fully AI-generated | "AI generated" |
+
+The Commission's guidance says to use the basic icon when a custom text label is implemented, and its user testing found the icons worked better with a text label beside them.
+
+### Do I need to label under Article 50?
+
+A short guide to the Commission's guidance, not legal advice. Article 50(4) asks *deployers* (people and organisations using AI in their work, not for personal use) to disclose two kinds of content:
+
+- **Deepfakes**: image, audio or video that resembles real people, places, objects or events. Disclose clearly, at the latest when people first see or hear it. For evidently artistic, creative, satirical or fictional work, disclose in a way that doesn't spoil the work.
+- **Text published to inform the public on matters of public interest.** Text is exempt if a person reviewed or edited it and takes editorial responsibility for publishing it. Spelling and grammar checks alone don't count.
+
+Other work (code, data, teaching material, most academic writing that an author has reviewed) falls outside the labelling duty, so AI-HL-PR is a voluntary disclosure there. The generator includes a step-by-step checker. Read the Commission's [EU icons page](https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content) and the [Code of Practice FAQ](https://digital-strategy.ec.europa.eu/en/faqs/code-practice-transparency-ai-generated-content) for the details.
 
 **Example pairing:**
 
@@ -102,6 +170,8 @@ Following the display and accessibility principles in the EU guidance:
 ![AI uses Human Labour and Planetary Resources](AI-HL-PR-D-web-strip.jpg)
 ```
 
+The [generator](https://ai-hl-pr.github.io/label/generator/) writes these snippets for you, with alt text and a statement that match your work.
+
 ### HTML
 
 ```html
@@ -126,6 +196,8 @@ Following the display and accessibility principles in the EU guidance:
 The icon and label are released under a [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) licence. You are free to use, share and adapt them. Please credit:
 
 > *"AI uses Human Labour and Planetary Resources" label by Jamie Cross, University of Glasgow.*
+
+The code in `generator/`, `latex/` and `tools/` is released under the [MIT licence](LICENSE-CODE). The WordPress plugin's code is GPL-2.0-or-later, as WordPress requires. The label artwork bundled with them stays CC BY 4.0. To cite the label, see [`CITATION.cff`](CITATION.cff).
 
 This licence does not cover the `LABEL_AI…` files, which are the European Commission's icons and remain under the Commission's own terms. See [`LICENSE`](LICENSE) for details.
 
