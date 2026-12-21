@@ -2,11 +2,6 @@
 
 **An open attribution icon and label for acknowledging the use of AI**
 
-[![AI uses Human Labour and Planetary Resources](assets/badge.svg)](https://github.com/AI-HL-PR/label)
-[![AI uses Human Labor and Planetary Resources](assets/badge-us.svg)](https://github.com/AI-HL-PR/label)
-
-**[Make your label →](https://ai-hl-pr.github.io/label/generator/)** label, alt text, disclosure statement and metadata in one page.
-
 ![AI uses Human Labour and Planetary Resources](AI-HL-PR-D-web-strip.jpg)
 
 ---
