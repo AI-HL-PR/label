@@ -8,7 +8,7 @@
 
 ## Why this label exists
 
-In 2026 the European Commission released a set of icons for creators, publishers and other users of generative AI to mark whether content is fully AI-generated, partly AI-modified, or AI-assisted. The icons were designed to support the EU AI Act and to help people recognise artificially generated material, protect public trust and reduce misinformation ([European Commission, 2026](https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content)).
+In 2026 the European Commission released a set of icons for creators, publishers and other users of generative AI to mark whether content is fully AI-generated, partly AI-modified, or AI-assisted. The icons were designed to support Article (50) of the EU AI Act and to help people recognise artificially generated material, protect public trust and reduce misinformation ([European Commission, 2026](https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content)).
 
 But these icons and others like them stop short. They say nothing about the conditions required to generate this content.
 
