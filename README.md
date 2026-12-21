@@ -8,18 +8,20 @@
 
 ## Why this label exists
 
-In 2026 the European Commission released a set of icons for creators, publishers and other deployers of generative AI to mark AI-generated or AI-manipulated content. The icons support the transparency duties in Article 50(4) of the EU AI Act, which covers deepfakes and certain AI-generated text published on matters of public interest. Their stated aim is to help people recognise artificially generated material, protect public trust and reduce misinformation ([European Commission, 2026](https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content)).
+In 2026 the European Commission released a set of icons for creators, publishers and other users of generative AI to mark whether content is fully AI-generated, partly AI-modified, or AI-assisted. The icons were designed to support the EU AI Act and to help people recognise artificially generated material, protect public trust and reduce misinformation ([European Commission, 2026](https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content)).
 
-The EU icons stop short. They describe whether content is fully AI-generated, partly AI-modified, or AI-assisted. They say nothing about what it took to make the output. That framing treats AI as a disembodied technical agent that simply "generates" text, images and sound.
+But these icons and others like them stop short. They say nothing about the conditions required to generate this content.
 
-But AI is not immaterial. Every model and every query rests on human labour and planetary resources:
+AI is not immaterial. The use of every model, every query and every generative output rests on human labour and planetary resources:
 
 - **Human labour.** Data workers label, annotate, rank and moderate the training data, often on low-paid and precarious platform work concentrated in the Global South. Writers, artists, researchers and ordinary internet users produced the text and images that models are trained on, usually without consent or payment. Engineers, technicians and warehouse, logistics and mining workers build and maintain the infrastructure.
 - **Planetary resources.** Training and running models consumes electricity, and data centres draw on fresh water for cooling. The hardware depends on extracted minerals and on land, and it ends up as electronic waste. These costs fall unevenly across places and communities, including the places where hyperscale data centres are now being built.
 
+## About this label
+
 This alternative label (AI-HL-PR) moves attribution from the **artefact** to the **supply chain**. 
 
-Saying "AI uses Human Labour and Planetary Resources" is not a confession or a boycott. It is a simple matter of accounting: a small, visible way to recognise that a piece of work made with AI drew on other people's labour and on the material resources of the planet.
+The language adapts a phrase from Kate Crawford and Vladen Joler's 2018 Atlas of AI project, which set out to create an anatomical map of "human labor, data and planetary resources used in AI-enabled applicances". AI-HL-PR turns this phrase into a visible, transparent labelling initiative. Saying "AI uses Human Labour and Planetary Resources" offers a small, visible way to recognise that a piece of work made with AI drew on other people's labour and on the planet's finite material resources.
 
 ## What the label does (and does not) claim
 
