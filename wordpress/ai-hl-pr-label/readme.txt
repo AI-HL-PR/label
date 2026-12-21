@@ -4,7 +4,7 @@ Tags: ai, disclosure, attribution, transparency, label
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,8 @@ The label does not show compliance with Article 50 of the EU AI Act. If you have
 `[aihlpr involvement="assisted" variant="banner" tools="Claude Opus 5.5; Copilot" tasks="drafting and editing" parts="section 2" review="verified" statement="yes"]`
 
 * involvement: assisted, modified or generated
-* variant: banner, banner-reversed, text, badge, badge-light or icon
+* variant: banner, banner-reversed, text, strip, badge, badge-light or icon
+* spelling: uk (Human Labour) or us (Human Labor); the site default is set under Settings
 * review: verified, checked or none
 * statement: yes or no (show the written statement under the label)
 * reviewer: defaults to the post author's display name
@@ -52,6 +53,11 @@ No. The label names the inputs AI relies on; it does not quantify them for a par
 Jamie Cross, University of Glasgow. The artwork is CC BY 4.0. See https://github.com/AI-HL-PR/label
 
 == Changelog ==
+
+= 1.1.0 =
+* Label files traced from the original artwork.
+* US spelling (Human Labor) as a site setting and a shortcode option.
+* Web strip variant.
 
 = 1.0.0 =
 * First release.

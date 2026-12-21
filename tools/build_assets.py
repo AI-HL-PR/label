@@ -1,174 +1,158 @@
 #!/usr/bin/env python3
-"""Build the vector assets for the AI-HL-PR label.
+"""Build every derived asset from the original label artwork.
 
-Writes SVG icons, banner labels and README badges into ../assets/.
-Text in the banners and badges is converted to outlines (Liberation Sans
-Bold, SIL Open Font Licence), so the files render the same everywhere
-without depending on installed fonts.
+1. US-spelling copies of the original images ('Labor')       -> AI-HL-PR-US-*.png/jpg
+2. SVG traces of the originals and the US copies             -> assets/*.svg
+3. README badges made from the originals' own lettering      -> assets/badge*.svg
+4. PDF versions for the LaTeX package                       -> latex/aihlpr-*.pdf
+5. The generator page with the SVGs inlined                 -> generator/index.html
+6. Copies of the SVGs inside the WordPress plugin           -> wordpress/ai-hl-pr-label/assets/
+
+Nothing is redrawn or set in a substitute font: every shape comes from the
+published PNG/JPG files. Needs: opencv-python-headless, potracer, numpy;
+rsvg-convert for the PDFs.
 
     python3 tools/build_assets.py
 """
-import base64
+import json
 import os
+import shutil
+import subprocess
 import sys
-import urllib.parse
 
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.ttLib import TTFont
+import cv2
+import numpy as np
+import potrace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "assets")
-FONT_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
-FONT_REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+ROOT = os.path.join(HERE, "..")
+sys.path.insert(0, HERE)
 
-PHRASE = "AI uses Human Labour and Planetary Resources"
-SPEC = "https://github.com/AI-HL-PR/label"
-INK = "#111111"
+import make_us            # noqa: E402
+import trace_originals    # noqa: E402
+from glyphs import analyse  # noqa: E402
 
-# Cube traced from AI-HL-PR-icon-black.png, normalised to a 100-unit width.
-TOP, TL, TR, C = (50, 0), (0, 16.5), (100, 16.5), (50, 35.5)
-BL, BR, B = (0, 82), (100, 82), (50, 103.4)
-VIEW_W, VIEW_H = 100, 103.4
+ASSETS = os.path.join(ROOT, "assets")
+UK = trace_originals.UK
+US = trace_originals.US
 
 
-def pts(*p):
-    return " ".join(f"{x:g},{y:g}" for x, y in p)
+# ---------------------------------------------------------------- badges ----
+def traced_text(src):
+    """Trace the white lettering inside the bar of a variant-B image.
+    Returns (left_d, left_w, right_d, right_w, height): 'AI uses' and the rest."""
+    g, bar, gl = analyse(src, "light-text")
+    x0 = min(s[0] for s in gl); x1 = max(s[0] + s[2] for s in gl)
+    y0 = min(s[1] for s in gl); y1 = max(s[1] + s[3] for s in gl)
+    text = g[y0:y1, x0:x1] >= 128
+    split_l = gl[5][0] + gl[5][2] - x0   # right edge of 'uses'
+    split_r = gl[6][0] - x0              # left edge of 'Human'
+
+    def trace(mask):
+        plist = potrace.Bitmap(~mask).trace(turdsize=4, alphamax=1.0, opticurve=True, opttolerance=0.2)
+        return "".join(trace_originals.curve_d(c, 1.0) for c in plist)
+
+    return (trace(text[:, :split_l]), split_l, trace(text[:, split_r:]), text.shape[1] - split_r, text.shape[0])
 
 
-def cube(fill, line, ox=0.0, oy=0.0, scale=1.0, stroke=1.3):
-    """Cube silhouette with the three edges meeting at the front corner."""
-    g = f'<g transform="translate({ox:g} {oy:g}) scale({scale:g})">'
-    g += f'<polygon points="{pts(TOP, TR, BR, B, BL, TL)}" fill="{fill}"/>'
-    g += (f'<polyline points="{pts(TL, C, TR)}" fill="none" stroke="{line}" '
-          f'stroke-width="{stroke}" stroke-linejoin="miter"/>')
-    g += (f'<line x1="{C[0]}" y1="{C[1]}" x2="{B[0]}" y2="{B[1]}" '
-          f'stroke="{line}" stroke-width="{stroke}"/>')
-    return g + "</g>"
+def icon_reversed_inner():
+    """The reversed icon (white cube on black) as a path group, with its size."""
+    svg = open(os.path.join(ASSETS, "icon-reversed.svg")).read()
+    vb = svg.split('viewBox="0 0 ')[1].split('"')[0].split()
+    inner = svg.split("</title>")[1].rsplit("</svg>", 1)[0]
+    # keep only the black shape (square with a cube-shaped hole); the badge
+    # puts its own white behind it, away from the square's edges
+    dark = [p for p in inner.split("<path")[1:] if 'fill="#ffffff"' not in p]
+    return "".join("<path" + p for p in dark), float(vb[0]), float(vb[1])
 
 
-class Outliner:
-    """Turns a string into one SVG path, using the font's own metrics."""
-
-    def __init__(self, path):
-        self.font = TTFont(path)
-        self.gs = self.font.getGlyphSet()
-        self.cmap = self.font.getBestCmap()
-        self.upm = self.font["head"].unitsPerEm
-        self.hmtx = self.font["hmtx"]
-        self.kern = {}
-
-    def width(self, text, size):
-        w = sum(self.hmtx[self.cmap[ord(ch)]][0] for ch in text)
-        return w * size / self.upm
-
-    def path(self, text, size, x, baseline):
-        pen = SVGPathPen(self.gs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
-        s = size / self.upm
-        cursor = 0
-        for ch in text:
-            name = self.cmap[ord(ch)]
-            tpen = TransformPen(pen, (s, 0, 0, -s, x + cursor * s, baseline))
-            self.gs[name].draw(tpen)
-            cursor += self.hmtx[name][0]
-        return pen.getCommands()
-
-
-def svg(w, h, body, title):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" '
-            f'width="{w:g}" height="{h:g}" role="img" aria-label="{title}">'
-            f"<title>{title}</title>{body}</svg>\n")
-
-
-def write(name, text):
-    with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
-        f.write(text)
+def badge(name, phrase, src, right_bg, right_fg, outline=None):
+    ld, lw, rd, rw, th = traced_text(src)
+    icon, iw, ih = icon_reversed_inner()
+    H = 20.0
+    s = 9.6 / th                       # text box (cap to descender) 9.6 px high
+    ty = (H - th * s) / 2 + 0.6
+    ih_px = H                          # reversed icon fills the left edge
+    icon_s = ih_px / ih
+    icon_w = iw * icon_s
+    lpad, gap, rpad = 5.0, 6.0, 7.0
+    left_w = icon_w + lpad + lw * s + gap
+    right_w = gap + rw * s + rpad
+    W = left_w + right_w
+    cid = "c-" + name.split(".")[0]
+    body = (
+        f'<clipPath id="{cid}"><rect width="{W:.1f}" height="{H:g}" rx="3"/></clipPath>'
+        f'<g clip-path="url(#{cid})">'
+        f'<rect width="{left_w:.1f}" height="{H:g}" fill="#000000"/>'
+        f'<rect x="{left_w:.1f}" width="{right_w:.1f}" height="{H:g}" fill="{right_bg}"/>'
+        f'<rect x="{icon_w*0.15:.2f}" y="{H*0.15:.2f}" width="{icon_w*0.7:.2f}" height="{H*0.7:.2f}" fill="#ffffff"/>'
+        f'<g transform="scale({icon_s:.5f})">{icon}</g>'
+        f'</g>'
+        f'<path fill="#ffffff" transform="translate({icon_w + lpad:.2f} {ty:.2f}) scale({s:.5f})" d="{ld}"/>'
+        f'<path fill="{right_fg}" transform="translate({left_w + gap:.2f} {ty:.2f}) scale({s:.5f})" d="{rd}"/>'
+    )
+    if outline:
+        body += (f'<rect x="0.5" y="0.5" width="{W-1:.1f}" height="{H-1:g}" rx="2.5" '
+                 f'fill="none" stroke="{outline}"/>')
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.1f} {H:g}" '
+           f'width="{W:.0f}" height="{H:g}" role="img" aria-label="{phrase}">'
+           f'<title>{phrase}</title>{body}</svg>\n')
+    with open(os.path.join(ASSETS, name), "w") as fh:
+        fh.write(svg)
     print("wrote", name)
 
 
+def invert_text_badge(name, phrase, src):
+    """Light badge: black text on white, so trace from the white-on-black text."""
+    badge(name, phrase, src, "#ffffff", "#000000", outline="#000000")
+
+
+# ------------------------------------------------------------------ main ----
 def main():
-    os.makedirs(OUT, exist_ok=True)
-    bold = Outliner(FONT_BOLD)
-    reg = Outliner(FONT_REG)
+    os.chdir(ROOT)
 
-    # Icons ---------------------------------------------------------------
-    pad = 6
-    w, h = VIEW_W + 2 * pad, VIEW_H + 2 * pad
-    write("icon-black.svg", svg(w, h, cube(INK, "#ffffff", pad, pad), PHRASE))
-    sq = max(w, h) + 10
-    body = (f'<rect width="{sq:g}" height="{sq:g}" fill="{INK}"/>'
-            + cube("#ffffff", INK, (sq - VIEW_W) / 2, (sq - VIEW_H) / 2))
-    write("icon-reversed.svg", svg(sq, sq, body, PHRASE))
+    # 1. US images
+    for k in "ABCD":
+        out_name = make_us.OUT[k]
+        _, img, _ = make_us.us_version(k)
+        params = [cv2.IMWRITE_JPEG_QUALITY, 95] if out_name.endswith(".jpg") else []
+        cv2.imwrite(out_name, img, params)
+        print("wrote", out_name)
 
-    # Banners (variant B and C, as vectors) -------------------------------
-    H = 120
-    cs = (H - 16) / VIEW_H              # cube scale
-    cw = VIEW_W * cs
-    size = 44
-    tw = bold.width(PHRASE, size)
-    bar_x = cw + 28
-    bar_w = tw + 64
-    W = bar_x + bar_w
-    text = bold.path(PHRASE, size, bar_x + 32, H / 2 + size * 0.36)
+    # 2. traces
+    os.makedirs(ASSETS, exist_ok=True)
+    for src, name in trace_originals.JOBS:
+        trace_originals.trace(src, name, US if "-us" in name else UK)
 
-    body = (cube(INK, "#ffffff", 0, 8, cs, 1.3)
-            + f'<rect x="{bar_x:g}" y="18" width="{bar_w:g}" height="{H-36}" fill="{INK}"/>'
-            + f'<path d="{text}" fill="#ffffff"/>')
-    write("label-banner.svg", svg(W, H, body, PHRASE))
+    # 3. badges from the originals' lettering
+    badge("badge.svg", UK, "AI-HL-PR-B-icon-banner.png", "#444444", "#ffffff")
+    badge("badge-us.svg", US, "AI-HL-PR-US-B-icon-banner.png", "#444444", "#ffffff")
+    invert_text_badge("badge-light.svg", UK, "AI-HL-PR-B-icon-banner.png")
+    invert_text_badge("badge-light-us.svg", US, "AI-HL-PR-US-B-icon-banner.png")
 
-    RW = 16 + cw + 28 + tw + 32
-    body = (f'<rect width="{RW:g}" height="{H}" fill="{INK}"/>'
-            + cube("#ffffff", INK, 16, 8, cs, 1.3)
-            + f'<path d="{bold.path(PHRASE, size, 16 + cw + 28, H / 2 + size * 0.36)}" fill="#ffffff"/>')
-    write("label-banner-reversed.svg", svg(RW, H, body, PHRASE))
+    # 4. PDFs for LaTeX
+    latex = os.path.join(ROOT, "latex")
+    pdfs = {
+        "label-banner": "aihlpr-banner", "label-banner-reversed": "aihlpr-banner-reversed",
+        "label-text": "aihlpr-text", "label-strip": "aihlpr-strip",
+    }
+    for svg, pdf in pdfs.items():
+        for sfx in ("", "-us"):
+            subprocess.run(["rsvg-convert", "-f", "pdf", "-o",
+                            os.path.join(latex, f"{pdf}{sfx}.pdf"),
+                            os.path.join(ASSETS, f"{svg}{sfx}.svg")], check=True)
+    for svg in ("icon-black", "icon-reversed"):
+        subprocess.run(["rsvg-convert", "-f", "pdf", "-o", os.path.join(latex, f"aihlpr-{svg}.pdf"),
+                        os.path.join(ASSETS, f"{svg}.svg")], check=True)
+    print("wrote latex PDFs")
 
-    # Text-only line for print (variant A as vector)
-    body = (cube(INK, "#ffffff", 0, 8, cs, 1.3)
-            + f'<path d="{bold.path(PHRASE, size, cw + 28, H / 2 + size * 0.36)}" fill="{INK}"/>')
-    write("label-text.svg", svg(cw + 28 + tw + 8, H, body, PHRASE))
-
-    # README badges, shields.io proportions --------------------------------
-    def badge(left, right, lbg, rbg, rfg, name):
-        fs, hh = 11, 20
-        icon_w = 14
-        lw = icon_w + 6 + reg.width(left, fs) + 10
-        rw = reg.width(right, fs) + 12
-        ic = cube("#ffffff", lbg, 5, 3, 14 / VIEW_H, 9)
-        cid = "c-" + name.split(".")[0]
-        body = (f'<clipPath id="{cid}"><rect width="{lw+rw:g}" height="{hh}" rx="3"/></clipPath>'
-                f'<g clip-path="url(#{cid})">'
-                f'<rect width="{lw:g}" height="{hh}" fill="{lbg}"/>'
-                f'<rect x="{lw:g}" width="{rw:g}" height="{hh}" fill="{rbg}"/></g>'
-                + ic
-                + f'<path d="{reg.path(left, fs, icon_w + 9, 14)}" fill="#ffffff"/>'
-                + f'<path d="{reg.path(right, fs, lw + 6, 14)}" fill="{rfg}"/>')
-        if rbg.lower() in ("#ffffff", "#fff"):
-            body += (f'<rect x="0.5" y="0.5" width="{lw+rw-1:g}" height="{hh-1}" rx="2.5" '
-                     f'fill="none" stroke="{lbg}"/>')
-        write(name, svg(lw + rw, hh, body, PHRASE))
-
-    badge("AI uses", "Human Labour & Planetary Resources", INK, "#555555", "#ffffff", "badge.svg")
-    badge("AI uses", "Human Labour & Planetary Resources", INK, "#ffffff", INK, "badge-light.svg")
-    badge("AI-HL-PR", "acknowledged", INK, "#555555", "#ffffff", "badge-short.svg")
-
-    # shields.io URL with the cube as its logo ------------------------------
-    logo = svg(VIEW_W + 4, VIEW_H + 4, cube("#ffffff", "#000000", 2, 2, 1, 5), "AI-HL-PR")
-    b64 = base64.b64encode(logo.encode()).decode()
-    def esc(s):
-        return urllib.parse.quote(s.replace("-", "--").replace("_", "__"), safe="")
-    url = (f"https://img.shields.io/badge/{esc('AI uses')}-"
-           f"{esc('Human Labour & Planetary Resources')}-111111"
-           f"?logo=data:image/svg%2bxml;base64,{b64}")
-    write("shields-url.txt", url + "\n")
-
-    # Generator: inline the SVGs so the page works offline and as one file --
-    import json
+    # 5. generator
     labels = {}
-    for f in sorted(os.listdir(OUT)):
+    for f in sorted(os.listdir(ASSETS)):
         if f.endswith(".svg"):
-            with open(os.path.join(OUT, f), encoding="utf-8") as fh:
+            with open(os.path.join(ASSETS, f), encoding="utf-8") as fh:
                 labels[f[:-4]] = fh.read().strip()
-    gen = os.path.join(HERE, "..", "generator")
+    gen = os.path.join(ROOT, "generator")
     with open(os.path.join(gen, "template.html"), encoding="utf-8") as fh:
         page = fh.read()
     page = page.replace("/*__LABELS__*/", json.dumps(labels).replace("</", "<\\/"))
@@ -176,15 +160,16 @@ def main():
         fh.write(page)
     print("wrote generator/index.html")
 
-    # WordPress plugin bundles its own copies of the label files
-    import shutil
-    wp = os.path.join(HERE, "..", "wordpress", "ai-hl-pr-label", "assets")
-    os.makedirs(wp, exist_ok=True)
-    for f in ("label-banner.svg", "label-banner-reversed.svg", "label-text.svg",
-              "badge.svg", "badge-light.svg", "icon-black.svg"):
-        shutil.copy(os.path.join(OUT, f), os.path.join(wp, f))
+    # 6. WordPress plugin copies
+    wp = os.path.join(ROOT, "wordpress", "ai-hl-pr-label", "assets")
+    if os.path.isdir(wp):
+        shutil.rmtree(wp)
+    os.makedirs(wp)
+    for f in os.listdir(ASSETS):
+        if f.endswith(".svg") and not f.startswith("icon-reversed"):
+            shutil.copy(os.path.join(ASSETS, f), os.path.join(wp, f))
     print("copied assets into wordpress plugin")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

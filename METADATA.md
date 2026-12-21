@@ -7,7 +7,7 @@ The namespace is `https://github.com/AI-HL-PR/label/blob/main/METADATA.md#`, pre
 ## Terms
 
 ### label
-The fixed phrase `AI uses Human Labour and Planetary Resources`. Its presence is the claim: AI was used, and AI rests on human labour and planetary resources. Required.
+The fixed phrase `AI uses Human Labour and Planetary Resources`, or in US spelling `AI uses Human Labor and Planetary Resources`. The two are equivalent. Its presence is the claim: AI was used, and AI rests on human labour and planetary resources. Required.
 
 ### version
 Version of this vocabulary. Currently `1.0`. Required.

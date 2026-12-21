@@ -43,6 +43,7 @@
   .seg label { display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; cursor: pointer; font-size: 0.9rem; }
   .seg label:has(input:checked) { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); }
   .seg input { margin-top: 4px; accent-color: var(--ink); }
+  .seg-row { flex-direction: row; } .seg-row label { flex: 1; }
   .seg small { display: block; color: var(--muted); font-size: 0.8rem; }
   .variants { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .variants label { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 10px; border: 1px solid var(--rule); border-radius: 3px; cursor: pointer; background: #fff; font-size: 0.82rem; }
@@ -84,7 +85,7 @@
   <div class="wrap">
     <span id="hdrIcon" aria-hidden="true"></span>
     <div>
-      <h1>AI uses Human Labour and Planetary Resources</h1>
+      <h1 id="hdrTitle">AI uses Human Labour and Planetary Resources</h1>
       <p>Make a label, alt text, disclosure statement and metadata for work produced with AI.</p>
     </div>
   </div>
@@ -93,6 +94,14 @@
 <main>
   <div class="wrap">
     <form id="f" autocomplete="off" onsubmit="return false">
+      <fieldset>
+        <legend>Spelling</legend>
+        <div class="seg seg-row" role="radiogroup" aria-label="Spelling">
+          <label><input type="radio" name="sp" value="uk" checked><span>UK<small>Human Labour</small></span></label>
+          <label><input type="radio" name="sp" value="us"><span>US<small>Human Labor</small></span></label>
+        </div>
+      </fieldset>
+
       <fieldset>
         <legend>The work</legend>
         <label class="field"><span>Title (optional)</span><input type="text" id="title" placeholder="e.g. The Hyperscale Landscape"></label>
@@ -203,17 +212,24 @@ const LABELS = /*__LABELS__*/;
 const BASE = "https://ai-hl-pr.github.io/label/";
 const SPEC = "https://github.com/AI-HL-PR/label";
 const VOCAB = "https://github.com/AI-HL-PR/label/blob/main/METADATA.md#";
-const PHRASE = "AI uses Human Labour and Planetary Resources";
+const PHRASES = { uk: "AI uses Human Labour and Planetary Resources", us: "AI uses Human Labor and Planetary Resources" };
+const LABOUR_WORD = { uk: "labour", us: "labor" };
+let SP = "uk";
+const phrase = () => PHRASES[SP];
 const VERSION = "1.0";
 
 const VARIANTS = [
-  { id: "label-banner", name: "Banner", file: "label-banner.svg" },
-  { id: "label-banner-reversed", name: "Reversed banner", file: "label-banner-reversed.svg" },
-  { id: "label-text", name: "Icon and text", file: "label-text.svg" },
-  { id: "badge", name: "README badge", file: "badge.svg", badge: true },
-  { id: "badge-light", name: "README badge (light)", file: "badge-light.svg", badge: true },
-  { id: "icon-black", name: "Icon only", file: "icon-black.svg", icon: true },
+  { id: "label-banner", name: "Banner (B)", wp: "banner" },
+  { id: "label-banner-reversed", name: "Reversed banner (C)", wp: "banner-reversed" },
+  { id: "label-text", name: "Icon and text (A)", wp: "text" },
+  { id: "label-strip", name: "Web strip (D)", wp: "strip" },
+  { id: "badge", name: "README badge", badge: true, wp: "badge" },
+  { id: "badge-light", name: "README badge (light)", badge: true, wp: "badge-light" },
+  { id: "icon-black", name: "Icon only", icon: true, wp: "icon", shared: true },
 ];
+// file id for the chosen spelling (the icon has no words, so one file serves both)
+const fid = (v) => (v.shared || SP === "uk" ? v.id : v.id + "-us");
+const ffile = (v) => fid(v) + ".svg";
 
 const IPTC = {
   assisted: "http://cv.iptc.org/newscodes/digitalsourcetype/composite",
@@ -228,9 +244,14 @@ $("hdrIcon").innerHTML = LABELS["icon-black"];
 const vbox = $("variants");
 VARIANTS.forEach((v, i) => {
   const l = document.createElement("label");
-  l.innerHTML = `<input type="radio" name="variant" value="${v.id}" ${i === 0 ? "checked" : ""}><span class="thumb">${LABELS[v.id]}</span><span>${v.name}</span>`;
+  l.innerHTML = `<input type="radio" name="variant" value="${v.id}" ${i === 0 ? "checked" : ""}><span class="thumb" data-v="${v.id}"></span><span>${v.name}</span>`;
   vbox.appendChild(l);
 });
+function thumbs() {
+  document.querySelectorAll(".variants .thumb").forEach((t) => {
+    t.innerHTML = LABELS[fid(VARIANTS.find((v) => v.id === t.dataset.v))];
+  });
+}
 
 function listJoin(items) {
   if (items.length === 0) return "";
@@ -248,12 +269,14 @@ function checked(id) {
 }
 
 function state() {
+  SP = document.querySelector("input[name=sp]:checked").value;
   return {
+    sp: SP,
     title: $("title").value.trim(),
     author: $("author").value.trim(),
     kind: $("kind").value,
     inv: document.querySelector("input[name=inv]:checked").value,
-    tasks: checked("tasks"),
+    tasks: checked("tasks").map((t) => (SP === "us" ? t.replace("summarising", "summarizing") : t)),
     tools: $("tools").value.split(/[;,]/).map((s) => s.trim()).filter(Boolean),
     parts: $("parts").value.trim(),
     review: $("review").value,
@@ -282,8 +305,8 @@ function statement(s) {
   const lab = s.ack.filter((a) => LABOUR.includes(a));
   const res = s.ack.filter((a) => !LABOUR.includes(a));
   const parts = [];
-  if (lab.length) parts.push(`human labour, including the often invisible work of ${listJoin(lab)}`);
-  else parts.push("human labour");
+  if (lab.length) parts.push(`human ${LABOUR_WORD[s.sp]}, including the often invisible work of ${listJoin(lab)}`);
+  else parts.push(`human ${LABOUR_WORD[s.sp]}`);
   if (res.length) parts.push(`planetary resources, including ${listJoin(res)}`);
   else parts.push("planetary resources");
   bits.push(`AI uses ${parts.join(", and ")}. We acknowledge these contributions and costs.`);
@@ -292,7 +315,7 @@ function statement(s) {
 
 function alt(s) {
   const how = { assisted: "produced with the assistance of AI", modified: "partly modified with AI", generated: "generated with AI" }[s.inv];
-  return `${PHRASE}: this ${s.kind === "work" ? "work" : s.kind} was ${how}`;
+  return `${phrase()}: this ${s.kind === "work" ? "work" : s.kind} was ${how}`;
 }
 
 function jsonld(s) {
@@ -303,7 +326,7 @@ function jsonld(s) {
   if (s.title) o.name = s.title;
   if (s.author) o.author = { "@type": "Person", name: s.author };
   o.usageInfo = SPEC;
-  o["aihlpr:label"] = PHRASE;
+  o["aihlpr:label"] = phrase();
   o["aihlpr:version"] = VERSION;
   o["aihlpr:involvement"] = s.inv;
   if (IPTC[s.inv]) o["aihlpr:digitalSourceType"] = IPTC[s.inv];
@@ -331,7 +354,7 @@ function c2pa(s) {
       {
         label: "io.github.ai-hl-pr.label",
         data: {
-          label: PHRASE, version: VERSION, spec: SPEC,
+          label: phrase(), version: VERSION, spec: SPEC,
           involvement: s.inv, tasks: s.tasks, tools: s.tools, review: s.review,
           acknowledges: s.ack, statement: statement(s),
         },
@@ -348,7 +371,7 @@ function latex(s) {
   const rev = { "edited and verified": "verified", checked: "checked", none: "none" }[s.review];
   return [
     "% Preamble (needs aihlpr.sty from the latex/ folder of the repository)",
-    "\\usepackage{aihlpr}",
+    s.sp === "us" ? "\\usepackage[us]{aihlpr}" : "\\usepackage{aihlpr}",
     "\\aihlprsetup{",
     `  kind = {${texEsc(s.kind)}},`,
     `  involvement = ${s.inv},`,
@@ -362,7 +385,8 @@ function latex(s) {
     "}",
     "",
     "% In the document: title page, colophon or acknowledgements",
-    s.variant.id === "label-banner-reversed" ? "\\aihlprbanner[reversed]" : s.variant.id === "label-banner" ? "\\aihlprbanner" : "\\aihlprlabel",
+    ({ "label-banner": "\\aihlprbanner", "label-banner-reversed": "\\aihlprbanner[reversed]",
+       "label-strip": "\\aihlprstrip", "icon-black": "\\aihlpricon[3em]" })[s.variant.id] || "\\aihlprlabel",
     "\\aihlprstatement",
   ].filter((l) => l !== null).join("\n");
 }
@@ -371,9 +395,9 @@ function htmlSnippet(s) {
   const v = s.variant;
   const h = v.badge ? 20 : v.icon ? 48 : 40;
   return [
-    `<!-- ${PHRASE} (AI-HL-PR): ${SPEC} -->`,
+    `<!-- ${phrase()} (AI-HL-PR): ${SPEC} -->`,
     `<figure class="ai-hl-pr" style="margin:1em 0">`,
-    `  <a href="${SPEC}"><img src="${BASE}assets/${v.file}" height="${h}" alt="${esc(alt(s))}"></a>`,
+    `  <a href="${SPEC}"><img src="${BASE}assets/${ffile(v)}" height="${h}" alt="${esc(alt(s))}"></a>`,
     `  <figcaption>${esc(statement(s))}</figcaption>`,
     `</figure>`,
     `<script type="application/ld+json">`,
@@ -385,7 +409,7 @@ function htmlSnippet(s) {
 function markdown(s) {
   const v = s.variant;
   return [
-    `[![${alt(s)}](${BASE}assets/${v.file})](${SPEC})`,
+    `[![${alt(s)}](${BASE}assets/${ffile(v)})](${SPEC})`,
     "",
     `> ${statement(s)}`,
   ].join("\n");
@@ -393,7 +417,7 @@ function markdown(s) {
 
 function meta(s) {
   return [
-    `<meta name="ai-hl-pr" content="${esc(PHRASE)}">`,
+    `<meta name="ai-hl-pr" content="${esc(phrase())}">`,
     `<meta name="ai-hl-pr:involvement" content="${s.inv}">`,
     s.tools.length ? `<meta name="ai-hl-pr:tools" content="${esc(s.tools.join("; "))}">` : null,
     `<meta name="ai-hl-pr:spec" content="${SPEC}">`,
@@ -401,7 +425,8 @@ function meta(s) {
 }
 
 function wp(s) {
-  const a = [`involvement="${s.inv}"`, `variant="${s.variant.id.replace("label-", "")}"`];
+  const a = [`involvement="${s.inv}"`, `variant="${s.variant.wp}"`];
+  if (s.sp === "us") a.push(`spelling="us"`);
   if (s.tools.length) a.push(`tools="${s.tools.join("; ").replace(/"/g, "")}"`);
   if (s.tasks.length) a.push(`tasks="${listJoin(s.tasks)}"`);
   return `[aihlpr ${a.join(" ")}]`;
@@ -431,12 +456,14 @@ function render() {
   const s = state();
   const pv = $("preview");
   pv.className = "labelbox" + (s.variant.badge ? " badge" : "");
-  pv.innerHTML = LABELS[s.variant.id];
+  pv.innerHTML = LABELS[fid(s.variant)];
+  thumbs();
   const svg = pv.querySelector("svg");
   svg.setAttribute("aria-label", alt(s));
   svg.removeAttribute("width"); svg.removeAttribute("height");
   if (s.variant.icon) svg.style.height = "80px";
   $("previewStatement").textContent = statement(s);
+  $("hdrTitle").textContent = phrase();
   const t = TABS.find((x) => x.id === tab);
   [...tabsEl.children].forEach((b) => b.setAttribute("aria-selected", b.dataset.id === tab));
   $("hint").textContent = t.hint;
@@ -454,11 +481,11 @@ function download(name, blob) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function svgText(s) {
-  return LABELS[s.variant.id].replace(/aria-label="[^"]*"/, `aria-label="${esc(alt(s))}"`);
+  return LABELS[fid(s.variant)].replace(/aria-label="[^"]*"/, `aria-label="${esc(alt(s))}"`);
 }
 $("dlSvg").addEventListener("click", () => {
   const s = state();
-  download(`AI-HL-PR-${s.variant.id}.svg`, new Blob([svgText(s)], { type: "image/svg+xml" }));
+  download(`AI-HL-PR-${fid(s.variant)}.svg`, new Blob([svgText(s)], { type: "image/svg+xml" }));
 });
 $("dlPng").addEventListener("click", () => {
   const s = state();
@@ -469,7 +496,7 @@ $("dlPng").addEventListener("click", () => {
     c.width = img.naturalWidth * scale; c.height = img.naturalHeight * scale;
     const ctx = c.getContext("2d");
     ctx.drawImage(img, 0, 0, c.width, c.height);
-    c.toBlob((b) => download(`AI-HL-PR-${s.variant.id}.png`, b), "image/png");
+    c.toBlob((b) => download(`AI-HL-PR-${fid(s.variant)}.png`, b), "image/png");
   };
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText(s));
 });

@@ -1,15 +1,15 @@
 # aihlpr.sty: the AI-HL-PR label for LaTeX
 
-Draws the label in TikZ (no image files), prints a disclosure statement, and writes the disclosure into the PDF's document information when `hyperref` is loaded. Works with pdfLaTeX, LuaLaTeX and XeLaTeX.
+Places the label (the original artwork, traced to vector PDF), prints a disclosure statement, and writes the disclosure into the PDF's document information when `hyperref` is loaded. Works with pdfLaTeX, LuaLaTeX and XeLaTeX. UK spelling by default; `\usepackage[us]{aihlpr}` gives "Human Labor" in the label and the statement.
 
 ## Install
 
-Put `aihlpr.sty` next to your `.tex` file, or in your local `texmf` tree (`~/Library/texmf/tex/latex/aihlpr/` on macOS). On Overleaf, upload it to the project.
+Put `aihlpr.sty` and the `aihlpr-*.pdf` files next to your `.tex` file, or together in your local `texmf` tree (`~/Library/texmf/tex/latex/aihlpr/` on macOS). On Overleaf, upload them all to the project.
 
 ## Use
 
 ```latex
-\usepackage{aihlpr}
+\usepackage{aihlpr}            % or \usepackage[us]{aihlpr}
 \usepackage{hyperref}          % optional: adds the PDF metadata
 \aihlprsetup{
   kind        = article,       % what to call the work in the statement
@@ -26,9 +26,10 @@ In the document:
 
 | Command | Output |
 |---|---|
-| `\aihlprbanner` | Cube and black bar with the phrase. `\aihlprbanner[reversed]` for the reversed version |
-| `\aihlprlabel` | Cube and phrase in running text |
-| `\aihlpricon[2em]` | The cube alone; `\aihlpriconreversed` for white on black |
+| `\aihlprbanner` | Variant B: cube and black bar. `\aihlprbanner[reversed]` for variant C |
+| `\aihlprstrip` | Variant D, the web strip. Optional width: `\aihlprstrip[0.6\linewidth]` |
+| `\aihlprlabel` | Variant A: cube and words, no bar. Optional width |
+| `\aihlpricon[2em]` | The cube alone, sized for running text; `\aihlpriconreversed` for white on black |
 | `\aihlprstatement` | The disclosure statement as a paragraph |
 | `\aihlprstatementtext` | The statement text alone, for captions or footnotes |
 
@@ -45,7 +46,7 @@ AIHLPRStatement    This article was produced with the assistance of AI ...
 
 Call `\aihlprsetup` in the preamble: the metadata is fixed at `\begin{document}`.
 
-See `example/example.tex` and `example/example.pdf`.
+See `example/example.tex` and `example/example-us.tex`, with their PDFs.
 
 ## Adding it to a document class
 

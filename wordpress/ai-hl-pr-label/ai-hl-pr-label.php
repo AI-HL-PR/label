@@ -3,7 +3,7 @@
  * Plugin Name:       AI uses Human Labour and Planetary Resources (AI-HL-PR) label
  * Plugin URI:        https://github.com/AI-HL-PR/label
  * Description:       Adds the AI-HL-PR attribution label, a disclosure statement and machine-readable metadata to posts and pages made with AI.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Jamie Cross, University of Glasgow
@@ -17,8 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AIHLPR_VERSION', '1.0.0' );
+define( 'AIHLPR_VERSION', '1.1.0' );
 define( 'AIHLPR_PHRASE', 'AI uses Human Labour and Planetary Resources' );
+define( 'AIHLPR_PHRASE_US', 'AI uses Human Labor and Planetary Resources' );
 define( 'AIHLPR_SPEC', 'https://github.com/AI-HL-PR/label' );
 define( 'AIHLPR_VOCAB', 'https://github.com/AI-HL-PR/label/blob/main/METADATA.md#' );
 
@@ -27,14 +28,28 @@ define( 'AIHLPR_VOCAB', 'https://github.com/AI-HL-PR/label/blob/main/METADATA.md
  * ---------------------------------------------------------------------- */
 
 function aihlpr_variants() {
+	// 'file' is the UK file; the US file adds -us before .svg unless 'shared'.
 	return array(
-		'banner'          => array( 'file' => 'label-banner.svg', 'height' => 40, 'name' => __( 'Banner', 'ai-hl-pr' ) ),
-		'banner-reversed' => array( 'file' => 'label-banner-reversed.svg', 'height' => 40, 'name' => __( 'Reversed banner', 'ai-hl-pr' ) ),
-		'text'            => array( 'file' => 'label-text.svg', 'height' => 36, 'name' => __( 'Icon and text', 'ai-hl-pr' ) ),
+		'banner'          => array( 'file' => 'label-banner.svg', 'height' => 40, 'name' => __( 'Banner (B)', 'ai-hl-pr' ) ),
+		'banner-reversed' => array( 'file' => 'label-banner-reversed.svg', 'height' => 48, 'name' => __( 'Reversed banner (C)', 'ai-hl-pr' ) ),
+		'text'            => array( 'file' => 'label-text.svg', 'height' => 40, 'name' => __( 'Icon and text (A)', 'ai-hl-pr' ) ),
+		'strip'           => array( 'file' => 'label-strip.svg', 'height' => 40, 'name' => __( 'Web strip (D)', 'ai-hl-pr' ) ),
 		'badge'           => array( 'file' => 'badge.svg', 'height' => 20, 'name' => __( 'Badge', 'ai-hl-pr' ) ),
 		'badge-light'     => array( 'file' => 'badge-light.svg', 'height' => 20, 'name' => __( 'Badge (light)', 'ai-hl-pr' ) ),
-		'icon'            => array( 'file' => 'icon-black.svg', 'height' => 40, 'name' => __( 'Icon only', 'ai-hl-pr' ) ),
+		'icon'            => array( 'file' => 'icon-black.svg', 'height' => 40, 'name' => __( 'Icon only', 'ai-hl-pr' ), 'shared' => true ),
 	);
+}
+
+function aihlpr_file( $variant, $spelling ) {
+	$v = aihlpr_variants()[ $variant ];
+	if ( 'us' === $spelling && empty( $v['shared'] ) ) {
+		return substr( $v['file'], 0, -4 ) . '-us.svg';
+	}
+	return $v['file'];
+}
+
+function aihlpr_phrase( $spelling ) {
+	return 'us' === $spelling ? AIHLPR_PHRASE_US : AIHLPR_PHRASE;
 }
 
 function aihlpr_involvements() {
@@ -61,6 +76,7 @@ function aihlpr_defaults() {
 		'labour'    => 'data annotators, content moderators and the creators of training data',
 		'resources' => 'energy, water, minerals and land',
 		'kind'      => 'post',
+		'spelling'  => 'uk',
 	);
 }
 
@@ -108,7 +124,8 @@ function aihlpr_statement( $a ) {
 		$out .= ' The AI output was not reviewed after generation.';
 	}
 	$out .= sprintf(
-		' AI uses human labour, including the often invisible work of %s, and planetary resources, including %s. We acknowledge these contributions and costs.',
+		' AI uses human %s, including the often invisible work of %s, and planetary resources, including %s. We acknowledge these contributions and costs.',
+		'us' === $a['spelling'] ? 'labor' : 'labour',
 		$a['labour'],
 		$a['resources']
 	);
@@ -122,7 +139,7 @@ function aihlpr_alt( $a ) {
 		'generated' => 'generated with AI',
 	);
 	$h = isset( $how[ $a['involvement'] ] ) ? $how[ $a['involvement'] ] : $how['assisted'];
-	return AIHLPR_PHRASE . ': this ' . $a['kind'] . ' was ' . $h;
+	return aihlpr_phrase( $a['spelling'] ) . ': this ' . $a['kind'] . ' was ' . $h;
 }
 
 function aihlpr_split_list( $s ) {
@@ -134,7 +151,7 @@ function aihlpr_jsonld( $a, $post = null ) {
 		'@context'                => array( 'https://schema.org', array( 'aihlpr' => AIHLPR_VOCAB ) ),
 		'@type'                   => 'CreativeWork',
 		'usageInfo'               => AIHLPR_SPEC,
-		'aihlpr:label'            => AIHLPR_PHRASE,
+		'aihlpr:label'            => aihlpr_phrase( $a['spelling'] ),
 		'aihlpr:version'          => '1.0',
 		'aihlpr:involvement'      => $a['involvement'],
 	);
@@ -180,6 +197,7 @@ function aihlpr_normalise( $atts, $post = null ) {
 			'labour'      => aihlpr_option( 'labour' ),
 			'resources'   => aihlpr_option( 'resources' ),
 			'statement'   => 'yes',
+			'spelling'    => aihlpr_option( 'spelling' ),
 		),
 		$atts,
 		'aihlpr'
@@ -189,6 +207,9 @@ function aihlpr_normalise( $atts, $post = null ) {
 	}
 	if ( ! isset( $variants[ $a['variant'] ] ) ) {
 		$a['variant'] = 'banner';
+	}
+	if ( 'us' !== $a['spelling'] ) {
+		$a['spelling'] = 'uk';
 	}
 	if ( ! in_array( $a['review'], array( 'verified', 'checked', 'none' ), true ) ) {
 		$a['review'] = 'verified';
@@ -205,7 +226,7 @@ function aihlpr_normalise( $atts, $post = null ) {
 function aihlpr_render( $a ) {
 	$variants = aihlpr_variants();
 	$v        = $variants[ $a['variant'] ];
-	$src      = plugins_url( 'assets/' . $v['file'], __FILE__ );
+	$src      = plugins_url( 'assets/' . aihlpr_file( $a['variant'], $a['spelling'] ), __FILE__ );
 	$html     = '<figure class="ai-hl-pr ai-hl-pr--' . esc_attr( $a['variant'] ) . '">';
 	$html    .= '<a href="' . esc_url( AIHLPR_SPEC ) . '" rel="noopener">';
 	$html    .= '<img src="' . esc_url( $src ) . '" height="' . (int) $v['height'] . '" alt="' . esc_attr( aihlpr_alt( $a ) ) . '" loading="lazy" decoding="async">';
@@ -273,7 +294,7 @@ function aihlpr_head() {
 	if ( ! $a ) {
 		return;
 	}
-	echo "\n<meta name=\"ai-hl-pr\" content=\"" . esc_attr( AIHLPR_PHRASE ) . "\">\n";
+	echo "\n<meta name=\"ai-hl-pr\" content=\"" . esc_attr( aihlpr_phrase( $a['spelling'] ) ) . "\">\n";
 	echo '<meta name="ai-hl-pr:involvement" content="' . esc_attr( $a['involvement'] ) . "\">\n";
 	echo '<meta name="ai-hl-pr:spec" content="' . esc_url( AIHLPR_SPEC ) . "\">\n";
 	echo '<script type="application/ld+json">' . aihlpr_jsonld( $a, $post ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON_HEX_TAG encoded.
@@ -383,6 +404,7 @@ function aihlpr_sanitize_settings( $in ) {
 	$variants = aihlpr_variants();
 	$out['variant']   = isset( $in['variant'], $variants[ $in['variant'] ] ) ? $in['variant'] : 'banner';
 	$out['position']  = isset( $in['position'] ) && 'top' === $in['position'] ? 'top' : 'bottom';
+	$out['spelling']  = isset( $in['spelling'] ) && 'us' === $in['spelling'] ? 'us' : 'uk';
 	foreach ( array( 'labour', 'resources', 'kind' ) as $k ) {
 		$out[ $k ] = isset( $in[ $k ] ) ? sanitize_text_field( $in[ $k ] ) : '';
 	}
@@ -410,6 +432,12 @@ function aihlpr_settings_page() {
 		echo '<option value="' . esc_attr( $k ) . '" ' . selected( aihlpr_option( 'variant' ), $k, false ) . '>' . esc_html( $v['name'] ) . '</option>';
 	}
 	echo '</select></td></tr>';
+
+	echo '<tr><th scope="row">' . esc_html__( 'Spelling', 'ai-hl-pr' ) . '</th><td>';
+	foreach ( array( 'uk' => 'UK: Human Labour', 'us' => 'US: Human Labor' ) as $k => $label ) {
+		echo '<label style="margin-right:1em"><input type="radio" name="aihlpr_settings[spelling]" value="' . esc_attr( $k ) . '" ' . checked( aihlpr_option( 'spelling' ), $k, false ) . '> ' . esc_html( $label ) . '</label>';
+	}
+	echo '</td></tr>';
 
 	echo '<tr><th scope="row">' . esc_html__( 'Position', 'ai-hl-pr' ) . '</th><td>';
 	foreach ( array( 'top' => __( 'Before the content', 'ai-hl-pr' ), 'bottom' => __( 'After the content', 'ai-hl-pr' ) ) as $k => $label ) {

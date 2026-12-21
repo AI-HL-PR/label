@@ -3,6 +3,7 @@
 **An open attribution icon and label for acknowledging the use of AI**
 
 [![AI uses Human Labour and Planetary Resources](assets/badge.svg)](https://github.com/AI-HL-PR/label)
+[![AI uses Human Labor and Planetary Resources](assets/badge-us.svg)](https://github.com/AI-HL-PR/label)
 
 **[Make your label →](https://ai-hl-pr.github.io/label/generator/)** label, alt text, disclosure statement and metadata in one page.
 
@@ -55,6 +56,21 @@ The language adapts a phrase from Kate Crawford and Vladen Joler's 2018 Atlas of
 | **Icon (black)** | [`AI-HL-PR-icon-black.png`](AI-HL-PR-icon-black.png) | Black cube on its own | Compact mark |
 | **Icon (reversed)** | [`AI-HL-PR-icon-reversed.png`](AI-HL-PR-icon-reversed.png) | White cube in a black square | Compact mark on dark or busy backgrounds |
 
+### US spelling: "AI uses Human Labor and Planetary Resources"
+
+Each variant also comes in US spelling. These are the same artwork with the "u" removed from "Labour", so the lettering, cube and proportions are identical. The icons carry no words and serve both.
+
+| Variant | UK file | US file |
+|---|---|---|
+| **A. Icon + text** | [`AI-HL-PR-A-icon-text.png`](AI-HL-PR-A-icon-text.png) | [`AI-HL-PR-US-A-icon-text.png`](AI-HL-PR-US-A-icon-text.png) |
+| **B. Icon + banner** | [`AI-HL-PR-B-icon-banner.png`](AI-HL-PR-B-icon-banner.png) | [`AI-HL-PR-US-B-icon-banner.png`](AI-HL-PR-US-B-icon-banner.png) |
+| **C. Reversed icon + banner** | [`AI-HL-PR-C-reversed-banner.png`](AI-HL-PR-C-reversed-banner.png) | [`AI-HL-PR-US-C-reversed-banner.png`](AI-HL-PR-US-C-reversed-banner.png) |
+| **D. Web strip** | [`AI-HL-PR-D-web-strip.jpg`](AI-HL-PR-D-web-strip.jpg) | [`AI-HL-PR-US-D-web-strip.jpg`](AI-HL-PR-US-D-web-strip.jpg) |
+
+### Vector (SVG) versions
+
+Every variant above, in both spellings, is in [`assets/`](assets/) as SVG, traced from these images: same shapes, same lettering, scalable to any size. File names follow the variant: `label-text`, `label-banner`, `label-banner-reversed`, `label-strip`, `icon-black`, `icon-reversed`, with `-us` for US spelling.
+
 The two icon-only files can be used as compact marks, as long as the full label text appears nearby, for example in a caption, colophon or acknowledgements section.
 
 ## Tools
@@ -62,23 +78,27 @@ The two icon-only files can be used as compact marks, as long as the full label 
 | Tool | What it does | Where |
 |---|---|---|
 | **Generator** | Choose how AI was involved and what it did; get the label, alt text, a disclosure statement, and ready-to-paste HTML, Markdown, LaTeX, WordPress, JSON-LD, C2PA and meta-tag snippets. Runs in the browser; nothing is sent anywhere. | [ai-hl-pr.github.io/label/generator](https://ai-hl-pr.github.io/label/generator/) · [`generator/`](generator/) |
-| **Vector files** | SVG versions of the icon, banners and badges. Text is outlined, so they look the same everywhere. | [`assets/`](assets/) |
+| **Vector files** | SVG versions of every variant, in UK and US spelling, traced from the original artwork. | [`assets/`](assets/) |
 | **README badge** | A shields.io-style badge for repositories and websites. | below |
-| **LaTeX package** | `\usepackage{aihlpr}`: the label drawn in TikZ, a statement built from your settings, and the disclosure written into the PDF's metadata. | [`latex/`](latex/) |
+| **LaTeX package** | `\usepackage{aihlpr}` (or `[us]`): the original artwork as vector PDF, a statement built from your settings, and the disclosure written into the PDF's metadata. | [`latex/`](latex/) |
 | **WordPress plugin** | An "AI use" panel on posts and pages, an `[aihlpr]` shortcode, and JSON-LD in the page head. | [`wordpress/`](wordpress/) |
 | **Metadata vocabulary** | The `aihlpr:` terms for JSON-LD, meta tags, C2PA Content Credentials and PDF metadata, so the disclosure survives copy-and-paste. | [`METADATA.md`](METADATA.md) |
 
 ### Badge
 
-![AI uses Human Labour and Planetary Resources](assets/badge.svg) ![AI uses Human Labour and Planetary Resources](assets/badge-light.svg) ![AI-HL-PR acknowledged](assets/badge-short.svg)
+![AI uses Human Labour and Planetary Resources](assets/badge.svg) ![AI uses Human Labour and Planetary Resources](assets/badge-light.svg)
+
+![AI uses Human Labor and Planetary Resources](assets/badge-us.svg) ![AI uses Human Labor and Planetary Resources](assets/badge-light-us.svg)
+
+The badges use the label's own lettering and reversed icon, cut from variant B.
 
 ```markdown
 [![AI uses Human Labour and Planetary Resources](https://ai-hl-pr.github.io/label/assets/badge.svg)](https://github.com/AI-HL-PR/label)
 ```
 
-Swap `badge.svg` for `badge-light.svg` or `badge-short.svg`. A [shields.io](https://shields.io) version with the cube as its logo is in [`assets/shields-url.txt`](assets/shields-url.txt).
+Swap `badge.svg` for `badge-light.svg`, `badge-us.svg` or `badge-light-us.svg`.
 
-To rebuild the SVGs, the generator and the plugin's copies after changing the artwork: `python3 tools/build_assets.py` (needs `fonttools`).
+To rebuild the US images, the SVGs, the badges, the LaTeX PDFs, the generator and the plugin's copies from the original images: `python3 tools/build_assets.py` (needs `opencv-python-headless`, `potracer` and `rsvg-convert`).
 
 ## Using the label alongside the EU icons
 

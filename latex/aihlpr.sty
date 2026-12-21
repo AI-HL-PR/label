@@ -3,27 +3,40 @@
 %% Label by Jamie Cross, University of Glasgow. Label artwork CC BY 4.0;
 %% this package's code MIT licence.
 %%
+%% The label graphics are the original artwork, traced to vector PDF
+%% (aihlpr-*.pdf). Keep those files next to this one, or in the same TeX tree.
+%%
 %% Usage (preamble):
-%%   \usepackage{aihlpr}
+%%   \usepackage{aihlpr}          UK spelling: Human Labour
+%%   \usepackage[us]{aihlpr}      US spelling: Human Labor
 %%   \aihlprsetup{involvement=assisted, tools={Claude Opus 5.5},
 %%                tasks={drafting and editing}, reviewer={Jamie Cross}}
 %% In the document:
-%%   \aihlprlabel          icon and phrase, inline
-%%   \aihlprbanner         icon and black bar (option: [reversed])
-%%   \aihlpricon[2em]      the cube on its own
-%%   \aihlprstatement      the disclosure statement as a paragraph
-%%   \aihlprstatementtext  the statement text alone (for captions, footnotes)
+%%   \aihlprbanner           variant B: cube and black bar
+%%   \aihlprbanner[reversed] variant C: reversed cube and black bar
+%%   \aihlprstrip            variant D: web strip
+%%   \aihlprlabel            variant A: cube and words on the page (no bar)
+%%   \aihlpricon[2em]        the cube on its own; \aihlpriconreversed[2em]
+%%   \aihlprstatement        the disclosure statement as a paragraph
+%%   \aihlprstatementtext    the statement text alone (for captions, footnotes)
 %%
 %% If hyperref is loaded, the label and statement are also written into the
 %% PDF's document information as AIHLPR, AIHLPRInvolvement and AIHLPRStatement.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{aihlpr}[2026/12/21 v1.0 AI uses Human Labour and Planetary Resources label]
+\ProvidesPackage{aihlpr}[2026/12/21 v1.1 AI uses Human Labour and Planetary Resources label]
 
-\RequirePackage{tikz}
-\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{pgfkeys}
 
-\definecolor{aihlprink}{HTML}{111111}
+\newcommand\aihlpr@sfx{}
+\newcommand\aihlpr@labourword{labour}
 \newcommand\aihlpr@phrase{AI uses Human Labour and Planetary Resources}
+\DeclareOption{uk}{\renewcommand\aihlpr@sfx{}\renewcommand\aihlpr@labourword{labour}%
+  \renewcommand\aihlpr@phrase{AI uses Human Labour and Planetary Resources}}
+\DeclareOption{us}{\renewcommand\aihlpr@sfx{-us}\renewcommand\aihlpr@labourword{labor}%
+  \renewcommand\aihlpr@phrase{AI uses Human Labor and Planetary Resources}}
+\ProcessOptions\relax
+
 \newcommand\aihlprphrase{\aihlpr@phrase}
 \newcommand\aihlpr@spec{https://github.com/AI-HL-PR/label}
 
@@ -77,48 +90,38 @@
       {\space AI was used for \aihlpr@tasks
         \aihlpr@ifempty\aihlpr@parts{}{, in \aihlpr@parts}.}%
     \space\aihlpr@reviewtext
-    \space AI uses human labour, including the often invisible work of
+    \space AI uses human \aihlpr@labourword, including the often invisible work of
     \aihlpr@labour, and planetary resources, including \aihlpr@resources.
     We acknowledge these contributions and costs.%
   }{\aihlpr@custom}%
 }
 \newcommand\aihlprstatement{\par\noindent\aihlprstatementtext\par}
 
-% ---- The cube --------------------------------------------------------------
-% Traced from the AI-HL-PR icon: 100 units wide, 103.4 high.
-% #1 face colour, #2 edge colour, #3 height
-\newcommand\aihlpr@cube[3]{%
-  \begin{tikzpicture}[x=#3/103.4, y=#3/103.4, baseline={#3*0.135}]
-    \fill[#1] (50,103.4) -- (100,86.9) -- (100,21.4) -- (50,0)
-              -- (0,21.4) -- (0,86.9) -- cycle;
-    \draw[#2, line width=#3*0.013, line join=miter]
-      (0,86.9) -- (50,67.9) -- (100,86.9) (50,67.9) -- (50,0);
-  \end{tikzpicture}}
-
-\newcommand\aihlpricon[1][1.2em]{\aihlpr@cube{aihlprink}{white}{#1}}
+% ---- The label graphics ----------------------------------------------------
+\newcommand\aihlpricon[1][1.2em]{%
+  \raisebox{-0.18\height}{\includegraphics[height=#1]{aihlpr-icon-black}}}
 \newcommand\aihlpriconreversed[1][1.2em]{%
-  \begingroup\setlength\fboxsep{0.18em}%
-  \colorbox{aihlprink}{\aihlpr@cube{white}{aihlprink}{#1}}\endgroup}
+  \raisebox{-0.18\height}{\includegraphics[height=#1]{aihlpr-icon-reversed}}}
 
-% Icon and phrase, for running text, title pages and colophons
-\newcommand\aihlprlabel{%
-  \mbox{\aihlpricon\hspace{0.45em}\textsf{\bfseries AI}}%
-  {\sffamily\bfseries\ uses Human Labour and Planetary Resources}}
+% Variant A: cube and words on the page, for title pages and colophons
+\newcommand\aihlprlabel[1][0.7\linewidth]{%
+  \par\noindent\includegraphics[width=#1]{aihlpr-text\aihlpr@sfx}\par}
 
-% Icon and black bar. Optional argument: reversed
-\newcommand\aihlprbanner[1][]{%
+% Variant B, or C with [reversed]; full measure unless a width is given
+\def\aihlprbanner{\@ifnextchar[\aihlpr@banner{\aihlpr@banner[]}}
+\def\aihlpr@banner[#1]{%
   \def\aihlpr@tmp{#1}\def\aihlpr@rev{reversed}%
   \par\noindent
   \ifx\aihlpr@tmp\aihlpr@rev
-    \colorbox{aihlprink}{\aihlpr@cube{white}{aihlprink}{1.9em}%
-      \hspace{0.8em}\raisebox{0.62em}{\color{white}\sffamily\bfseries\large
-      \aihlpr@phrase}\hspace{0.4em}}%
+    \includegraphics[width=0.85\linewidth]{aihlpr-banner-reversed\aihlpr@sfx}%
   \else
-    \aihlpr@cube{aihlprink}{white}{1.9em}\hspace{0.7em}%
-    \raisebox{0.35em}{\colorbox{aihlprink}{\color{white}\sffamily\bfseries
-      \large\strut\hspace{0.4em}\aihlpr@phrase\hspace{0.4em}}}%
+    \includegraphics[width=0.85\linewidth]{aihlpr-banner\aihlpr@sfx}%
   \fi
   \par}
+
+% Variant D
+\newcommand\aihlprstrip[1][0.85\linewidth]{%
+  \par\noindent\includegraphics[width=#1]{aihlpr-strip\aihlpr@sfx}\par}
 
 % ---- PDF metadata ----------------------------------------------------------
 \AtBeginDocument{%
