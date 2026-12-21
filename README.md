@@ -201,9 +201,11 @@ The code in `generator/`, `latex/` and `tools/` is released under the [MIT licen
 
 This licence does not cover the `LABEL_AI…` files, which are the European Commission's icons and remain under the Commission's own terms. See [`LICENSE`](LICENSE) for details.
 
-## Author
+## Authorship
 
 **Jamie Cross**, Professor of Social Anthropology, School of Social and Political Sciences, University of Glasgow
 ORCID: [0000-0002-0721-0786](https://orcid.org/0000-0002-0721-0786)
+
+The label concept, original artwork and text are by Jamie Cross. The code for the label generator, LaTeX package, WordPress plugin, build tools and traced vector assets were developed with the assistance of Claude Opus 5.5, directed, reviewed and edited by the author."
 
 Contributions, translations and suggested adaptations are welcome. Please open an issue or a pull request.
