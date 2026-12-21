@@ -2,6 +2,10 @@
 
 **An open attribution icon and label for acknowledging the use of AI**
 
+[![AI uses Human Labour and Planetary Resources](assets/badge.svg)](https://github.com/AI-HL-PR/label)
+
+**[Make your label →](https://ai-hl-pr.github.io/label/generator/)** label, alt text, disclosure statement and metadata in one page.
+
 ![AI uses Human Labour and Planetary Resources](AI-HL-PR-D-web-strip.jpg)
 
 ---
@@ -53,6 +57,29 @@ The language adapts a phrase from Kate Crawford and Vladen Joler's 2018 Atlas of
 
 The two icon-only files can be used as compact marks, as long as the full label text appears nearby, for example in a caption, colophon or acknowledgements section.
 
+## Tools
+
+| Tool | What it does | Where |
+|---|---|---|
+| **Generator** | Choose how AI was involved and what it did; get the label, alt text, a disclosure statement, and ready-to-paste HTML, Markdown, LaTeX, WordPress, JSON-LD, C2PA and meta-tag snippets. Runs in the browser; nothing is sent anywhere. | [ai-hl-pr.github.io/label/generator](https://ai-hl-pr.github.io/label/generator/) · [`generator/`](generator/) |
+| **Vector files** | SVG versions of the icon, banners and badges. Text is outlined, so they look the same everywhere. | [`assets/`](assets/) |
+| **README badge** | A shields.io-style badge for repositories and websites. | below |
+| **LaTeX package** | `\usepackage{aihlpr}`: the label drawn in TikZ, a statement built from your settings, and the disclosure written into the PDF's metadata. | [`latex/`](latex/) |
+| **WordPress plugin** | An "AI use" panel on posts and pages, an `[aihlpr]` shortcode, and JSON-LD in the page head. | [`wordpress/`](wordpress/) |
+| **Metadata vocabulary** | The `aihlpr:` terms for JSON-LD, meta tags, C2PA Content Credentials and PDF metadata, so the disclosure survives copy-and-paste. | [`METADATA.md`](METADATA.md) |
+
+### Badge
+
+![AI uses Human Labour and Planetary Resources](assets/badge.svg) ![AI uses Human Labour and Planetary Resources](assets/badge-light.svg) ![AI-HL-PR acknowledged](assets/badge-short.svg)
+
+```markdown
+[![AI uses Human Labour and Planetary Resources](https://ai-hl-pr.github.io/label/assets/badge.svg)](https://github.com/AI-HL-PR/label)
+```
+
+Swap `badge.svg` for `badge-light.svg` or `badge-short.svg`. A [shields.io](https://shields.io) version with the cube as its logo is in [`assets/shields-url.txt`](assets/shields-url.txt).
+
+To rebuild the SVGs, the generator and the plugin's copies after changing the artwork: `python3 tools/build_assets.py` (needs `fonttools`).
+
 ## Using the label alongside the EU icons
 
 AI-HL-PR is designed to sit **beside** the European Commission's icons, not to replace them. The EU icons say *what kind* of AI involvement there was. AI-HL-PR says *what that involvement drew on*. Together they give a fuller account.
@@ -102,6 +129,8 @@ Following the display and accessibility principles in the EU guidance:
 ![AI uses Human Labour and Planetary Resources](AI-HL-PR-D-web-strip.jpg)
 ```
 
+The [generator](https://ai-hl-pr.github.io/label/generator/) writes these snippets for you, with alt text and a statement that match your work.
+
 ### HTML
 
 ```html
@@ -126,6 +155,8 @@ Following the display and accessibility principles in the EU guidance:
 The icon and label are released under a [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) licence. You are free to use, share and adapt them. Please credit:
 
 > *"AI uses Human Labour and Planetary Resources" label by Jamie Cross, University of Glasgow.*
+
+The code in `generator/`, `latex/` and `tools/` is released under the [MIT licence](LICENSE-CODE). The WordPress plugin's code is GPL-2.0-or-later, as WordPress requires. The label artwork bundled with them stays CC BY 4.0. To cite the label, see [`CITATION.cff`](CITATION.cff).
 
 This licence does not cover the `LABEL_AI…` files, which are the European Commission's icons and remain under the Commission's own terms. See [`LICENSE`](LICENSE) for details.
 

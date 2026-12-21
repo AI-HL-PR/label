@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use or adapt the AI-HL-PR label, please cite it as below."
+title: "AI uses Human Labour and Planetary Resources (AI-HL-PR): an open attribution label for AI use"
+abstract: >-
+  An open icon, label, disclosure statement and metadata vocabulary for
+  acknowledging the use of AI. It moves attribution from the artefact to the
+  supply chain by naming the human labour and planetary resources that AI
+  relies on, and is designed to sit beside the European Commission's AI icons.
+type: software
+authors:
+  - family-names: Cross
+    given-names: Jamie
+    affiliation: University of Glasgow
+    orcid: "https://orcid.org/0000-0002-0721-0786"
+repository-code: "https://github.com/AI-HL-PR/label"
+url: "https://ai-hl-pr.github.io/label/"
+license: CC-BY-4.0
+version: "1.0.0"
+date-released: "2026-12-21"
+keywords:
+  - ai-hl-pr
+  - AI disclosure
+  - AI attribution
+  - labour
+  - environment
+  - EU AI Act Article 50
+references:
+  - type: art
+    title: "Anatomy of an AI System: The Amazon Echo as an anatomical map of human labor, data and planetary resources"
+    authors:
+      - family-names: Crawford
+        given-names: Kate
+      - family-names: Joler
+        given-names: Vladan
+    year: 2018
+    url: "https://anatomyof.ai"

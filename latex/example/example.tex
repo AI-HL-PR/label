@@ -1,0 +1,33 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{aihlpr}
+\usepackage{hyperref}
+\aihlprsetup{
+  kind = article,
+  involvement = assisted,
+  tools = {Claude Opus 5.5; GitHub Copilot},
+  tasks = {drafting text and editing},
+  parts = {sections 2 and 3},
+  reviewer = {Jamie Cross},
+}
+\title{The Hyperscale Landscape}
+\author{Jamie Cross}
+\begin{document}
+\maketitle
+\aihlprbanner
+
+\section*{Acknowledgements}
+\aihlprstatement
+
+\medskip
+Inline: this paper carries the \aihlprlabel{} label.
+Icon alone: \aihlpricon{} and reversed \aihlpriconreversed.
+
+\medskip
+\aihlprbanner[reversed]
+
+\medskip
+\aihlprsetup{involvement=generated, review=none, kind=image, tools={}, tasks={}, parts={}}
+Fully generated example: \aihlprstatementtext
+\end{document}

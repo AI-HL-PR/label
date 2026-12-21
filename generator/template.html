@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-HL-PR label generator</title>
+<meta name="description" content="Make an 'AI uses Human Labour and Planetary Resources' label, alt text, disclosure statement and metadata for your work.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 108 112'%3E%3Cpolygon points='50,0 100,16.5 100,82 50,103.4 0,82 0,16.5' fill='%23111'/%3E%3Cpolyline points='0,16.5 50,35.5 100,16.5' fill='none' stroke='white' stroke-width='4'/%3E%3Cline x1='50' y1='35.5' x2='50' y2='103.4' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #111111; --paper: #fbfaf7; --rule: #d9d6cf; --muted: #5b5852; --panel: #ffffff;
+    --accent: #111111;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); }
+  a { color: inherit; }
+  header.top { border-bottom: 2px solid var(--ink); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  header.top .wrap { display: flex; align-items: center; gap: 18px; padding-top: 22px; padding-bottom: 18px; }
+  header.top svg { height: 54px; width: auto; flex: none; }
+  header.top h1 { font-size: 1.55rem; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
+  header.top p { margin: 2px 0 0; color: var(--muted); font-size: 0.95rem; }
+  main .wrap { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 36px; padding-top: 28px; padding-bottom: 60px; }
+  @media (max-width: 860px) { main .wrap { grid-template-columns: 1fr; } }
+
+  form fieldset { border: 0; border-top: 1px solid var(--rule); margin: 0; padding: 16px 0 18px; }
+  form fieldset:first-child { border-top: 0; padding-top: 0; }
+  legend { font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0; margin-bottom: 10px; }
+  label.field { display: block; font-size: 0.9rem; margin: 0 0 10px; }
+  label.field span { display: block; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], select, textarea {
+    width: 100%; font: inherit; font-size: 0.95rem; padding: 8px 10px; border: 1px solid #bdb9b0; border-radius: 3px; background: #fff; color: var(--ink);
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, .seg label:focus-within { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 0.9rem; }
+  .checks label { display: flex; gap: 7px; align-items: flex-start; cursor: pointer; }
+  .checks input { margin-top: 4px; accent-color: var(--ink); }
+  .seg { display: flex; flex-direction: column; gap: 6px; }
+  .seg label { display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; cursor: pointer; font-size: 0.9rem; }
+  .seg label:has(input:checked) { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); }
+  .seg input { margin-top: 4px; accent-color: var(--ink); }
+  .seg small { display: block; color: var(--muted); font-size: 0.8rem; }
+  .variants { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .variants label { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 10px; border: 1px solid var(--rule); border-radius: 3px; cursor: pointer; background: #fff; font-size: 0.82rem; }
+  .variants label:has(input:checked) { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  .variants input { position: absolute; opacity: 0; pointer-events: none; }
+  .variants .thumb { height: 22px; display: flex; align-items: center; }
+  .variants .thumb svg { height: 100%; width: auto; max-width: 150px; }
+
+  .out { position: sticky; top: 16px; align-self: start; }
+  @media (max-width: 860px) { .out { position: static; } }
+  .tabs button { padding: 7px 10px; }
+  .out h2 { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; }
+  .stage { background: var(--panel); border: 1px solid var(--rule); padding: 28px 24px; margin-bottom: 26px; }
+  .stage .labelbox { display: flex; justify-content: flex-start; }
+  .stage .labelbox svg { max-width: 100%; height: auto; }
+  .stage .labelbox.badge svg { height: 28px; width: auto; }
+  .stage .statement { margin: 20px 0 0; font-size: 0.95rem; max-width: 70ch; }
+  .stage .dl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  button { font: inherit; font-size: 0.85rem; border: 1px solid var(--ink); background: #fff; color: var(--ink); padding: 6px 12px; border-radius: 3px; cursor: pointer; }
+  button.primary { background: var(--ink); color: #fff; }
+  button:hover { background: #efede8; } button.primary:hover { background: #333; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--ink); }
+  .tabs button { border: 1px solid transparent; border-bottom: 0; border-radius: 3px 3px 0 0; background: transparent; padding: 7px 12px; margin-bottom: -1px; }
+  .tabs button[aria-selected=true] { border-color: var(--ink); background: var(--panel); font-weight: 700; }
+  .panel { background: var(--panel); border: 1px solid var(--ink); border-top: 0; padding: 16px; }
+  .panel p.hint { margin: 0 0 10px; color: var(--muted); font-size: 0.88rem; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 0.8rem/1.5 var(--mono); background: #f4f2ed; padding: 14px; border-radius: 3px; max-height: 340px; overflow: auto; }
+  .copyrow { display: flex; justify-content: flex-end; margin-top: 10px; gap: 8px; align-items: center; }
+  .copied { font-size: 0.82rem; color: var(--muted); }
+  footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.85rem; }
+  footer .wrap { padding-top: 18px; padding-bottom: 30px; }
+  .note { font-size: 0.85rem; color: var(--muted); margin: 12px 0 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span id="hdrIcon" aria-hidden="true"></span>
+    <div>
+      <h1>AI uses Human Labour and Planetary Resources</h1>
+      <p>Make a label, alt text, disclosure statement and metadata for work produced with AI.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <form id="f" autocomplete="off" onsubmit="return false">
+      <fieldset>
+        <legend>The work</legend>
+        <label class="field"><span>Title (optional)</span><input type="text" id="title" placeholder="e.g. The Hyperscale Landscape"></label>
+        <label class="field"><span>Author or responsible person</span><input type="text" id="author" placeholder="e.g. Jamie Cross"></label>
+        <label class="field"><span>Kind of work</span>
+          <select id="kind">
+            <option value="work">Work (general)</option>
+            <option value="article">Article or paper</option>
+            <option value="chapter">Book or chapter</option>
+            <option value="report">Report</option>
+            <option value="website">Website or web page</option>
+            <option value="software">Software or code</option>
+            <option value="dataset">Dataset</option>
+            <option value="image">Image or illustration</option>
+            <option value="presentation">Presentation</option>
+            <option value="teaching">Teaching material</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>How AI was involved</legend>
+        <div class="seg" role="radiogroup" aria-label="AI involvement">
+          <label><input type="radio" name="inv" value="assisted" checked><span>AI-assisted<small>AI helped with parts of the process; people wrote, made or decided the rest.</small></span></label>
+          <label><input type="radio" name="inv" value="modified"><span>Partly AI-modified<small>Existing human-made work was altered with AI. Matches the EU "AI modified" icon.</small></span></label>
+          <label><input type="radio" name="inv" value="generated"><span>Fully AI-generated<small>Made by AI with no human-made elements beyond prompting. Matches the EU "AI generated" icon.</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>What AI was used for</legend>
+        <div class="checks" id="tasks">
+          <label><input type="checkbox" value="literature searching">Literature search</label>
+          <label><input type="checkbox" value="summarising sources">Summarising</label>
+          <label><input type="checkbox" value="drafting text" checked>Drafting text</label>
+          <label><input type="checkbox" value="editing">Editing</label>
+          <label><input type="checkbox" value="translation">Translation</label>
+          <label><input type="checkbox" value="transcription">Transcription</label>
+          <label><input type="checkbox" value="data analysis">Data analysis</label>
+          <label><input type="checkbox" value="writing code">Writing code</label>
+          <label><input type="checkbox" value="making images or figures">Images or figures</label>
+          <label><input type="checkbox" value="layout design">Design or layout</label>
+        </div>
+        <label class="field" style="margin-top:12px"><span>Tools or models (optional)</span><input type="text" id="tools" placeholder="e.g. Claude Opus 5.5; GitHub Copilot"></label>
+        <label class="field"><span>Which parts (optional)</span><input type="text" id="parts" placeholder="e.g. the first draft of section 3"></label>
+        <label class="field"><span>Human review</span>
+          <select id="review">
+            <option value="edited and verified">Edited and verified by the author</option>
+            <option value="checked">Checked by the author</option>
+            <option value="none">Not reviewed after generation</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Acknowledge</legend>
+        <div class="checks" id="ack">
+          <label><input type="checkbox" value="data annotators" checked>Data annotators</label>
+          <label><input type="checkbox" value="content moderators" checked>Content moderators</label>
+          <label><input type="checkbox" value="the creators of training data" checked>Creators of training data</label>
+          <label><input type="checkbox" value="infrastructure and mining workers">Infrastructure and mining workers</label>
+          <label><input type="checkbox" value="energy" checked>Energy</label>
+          <label><input type="checkbox" value="water" checked>Water</label>
+          <label><input type="checkbox" value="minerals" checked>Minerals</label>
+          <label><input type="checkbox" value="land" checked>Land</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Label style</legend>
+        <div class="variants" id="variants"></div>
+      </fieldset>
+    </form>
+
+    <section class="out" aria-live="polite">
+      <h2>Your label</h2>
+      <div class="stage">
+        <div class="labelbox" id="preview"></div>
+        <p class="statement" id="previewStatement"></p>
+        <div class="dl">
+          <button type="button" class="primary" id="dlSvg">Download SVG</button>
+          <button type="button" id="dlPng">Download PNG</button>
+          <button type="button" id="dlTxt">Download statement (.txt)</button>
+        </div>
+      </div>
+
+      <h2>Copy into your work</h2>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="panel" role="tabpanel" id="panel">
+        <p class="hint" id="hint"></p>
+        <pre id="code"></pre>
+        <div class="copyrow"><span class="copied" id="copied"></span><button type="button" class="primary" id="copy">Copy</button></div>
+      </div>
+      <p class="note">This label does not show compliance with Article 50 of the EU AI Act. If you have obligations under it, use the European Commission's icons as well. Nothing you type here leaves your browser.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    "AI uses Human Labour and Planetary Resources" label by Jamie Cross, University of Glasgow, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+    Source, files and documentation: <a href="https://github.com/AI-HL-PR/label">github.com/AI-HL-PR/label</a>.
+  </div>
+</footer>
+
+<script>
+const LABELS = /*__LABELS__*/;
+const BASE = "https://ai-hl-pr.github.io/label/";
+const SPEC = "https://github.com/AI-HL-PR/label";
+const VOCAB = "https://github.com/AI-HL-PR/label/blob/main/METADATA.md#";
+const PHRASE = "AI uses Human Labour and Planetary Resources";
+const VERSION = "1.0";
+
+const VARIANTS = [
+  { id: "label-banner", name: "Banner", file: "label-banner.svg" },
+  { id: "label-banner-reversed", name: "Reversed banner", file: "label-banner-reversed.svg" },
+  { id: "label-text", name: "Icon and text", file: "label-text.svg" },
+  { id: "badge", name: "README badge", file: "badge.svg", badge: true },
+  { id: "badge-light", name: "README badge (light)", file: "badge-light.svg", badge: true },
+  { id: "icon-black", name: "Icon only", file: "icon-black.svg", icon: true },
+];
+
+const IPTC = {
+  assisted: "http://cv.iptc.org/newscodes/digitalsourcetype/composite",
+  modified: "http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia",
+  generated: "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+};
+
+const $ = (id) => document.getElementById(id);
+$("hdrIcon").innerHTML = LABELS["icon-black"];
+
+// Variant picker
+const vbox = $("variants");
+VARIANTS.forEach((v, i) => {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="radio" name="variant" value="${v.id}" ${i === 0 ? "checked" : ""}><span class="thumb">${LABELS[v.id]}</span><span>${v.name}</span>`;
+  vbox.appendChild(l);
+});
+
+function listJoin(items) {
+  if (items.length === 0) return "";
+  if (items.length === 1) return items[0];
+  return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+}
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function texEsc(s) {
+  return s.replace(/\\/g, "\\textbackslash{}").replace(/([&%$#_{}])/g, "\\$1").replace(/~/g, "\\textasciitilde{}").replace(/\^/g, "\\textasciicircum{}");
+}
+function checked(id) {
+  return [...document.querySelectorAll(`#${id} input:checked`)].map((x) => x.value);
+}
+
+function state() {
+  return {
+    title: $("title").value.trim(),
+    author: $("author").value.trim(),
+    kind: $("kind").value,
+    inv: document.querySelector("input[name=inv]:checked").value,
+    tasks: checked("tasks"),
+    tools: $("tools").value.split(/[;,]/).map((s) => s.trim()).filter(Boolean),
+    parts: $("parts").value.trim(),
+    review: $("review").value,
+    ack: checked("ack"),
+    variant: VARIANTS.find((v) => v.id === document.querySelector("input[name=variant]:checked").value),
+  };
+}
+
+const LABOUR = ["data annotators", "content moderators", "the creators of training data", "infrastructure and mining workers"];
+
+function statement(s) {
+  const kind = s.kind === "work" ? "work" : s.kind;
+  const tools = s.tools.length ? ` (${listJoin(s.tools)})` : "";
+  let first;
+  if (s.inv === "generated") first = `This ${kind} was generated with AI${tools}.`;
+  else if (s.inv === "modified") first = `This ${kind} was partly modified with AI${tools}.`;
+  else first = `This ${kind} was produced with the assistance of AI${tools}.`;
+  const bits = [first];
+  if (s.tasks.length) bits.push(`AI was used for ${listJoin(s.tasks)}${s.parts ? `, in ${s.parts}` : ""}.`);
+  else if (s.parts) bits.push(`AI was used in ${s.parts}.`);
+  const who = s.author || "the author";
+  if (s.review === "edited and verified") bits.push(`The output was edited and verified by ${who}, who takes responsibility for the ${kind}.`);
+  else if (s.review === "checked") bits.push(`The output was checked by ${who}.`);
+  else bits.push("The AI output was not reviewed after generation.");
+
+  const lab = s.ack.filter((a) => LABOUR.includes(a));
+  const res = s.ack.filter((a) => !LABOUR.includes(a));
+  const parts = [];
+  if (lab.length) parts.push(`human labour, including the often invisible work of ${listJoin(lab)}`);
+  else parts.push("human labour");
+  if (res.length) parts.push(`planetary resources, including ${listJoin(res)}`);
+  else parts.push("planetary resources");
+  bits.push(`AI uses ${parts.join(", and ")}. We acknowledge these contributions and costs.`);
+  return bits.join(" ");
+}
+
+function alt(s) {
+  const how = { assisted: "produced with the assistance of AI", modified: "partly modified with AI", generated: "generated with AI" }[s.inv];
+  return `${PHRASE}: this ${s.kind === "work" ? "work" : s.kind} was ${how}`;
+}
+
+function jsonld(s) {
+  const o = {
+    "@context": ["https://schema.org", { aihlpr: VOCAB }],
+    "@type": "CreativeWork",
+  };
+  if (s.title) o.name = s.title;
+  if (s.author) o.author = { "@type": "Person", name: s.author };
+  o.usageInfo = SPEC;
+  o["aihlpr:label"] = PHRASE;
+  o["aihlpr:version"] = VERSION;
+  o["aihlpr:involvement"] = s.inv;
+  if (IPTC[s.inv]) o["aihlpr:digitalSourceType"] = IPTC[s.inv];
+  if (s.tasks.length) o["aihlpr:tasks"] = s.tasks;
+  if (s.tools.length) o["aihlpr:tools"] = s.tools;
+  if (s.parts) o["aihlpr:parts"] = s.parts;
+  o["aihlpr:review"] = s.review;
+  o["aihlpr:acknowledges"] = s.ack;
+  o["aihlpr:statement"] = statement(s);
+  return JSON.stringify(o, null, 2);
+}
+
+function c2pa(s) {
+  // C2PA requires the first action to be c2pa.created (or c2pa.opened with an ingredient).
+  const created = { action: "c2pa.created" };
+  if (IPTC[s.inv]) created.digitalSourceType = IPTC[s.inv];
+  const agent = s.tools.length ? { name: s.tools.join("; ") } : null;
+  const actions = [created];
+  if (s.inv === "generated") { if (agent) created.softwareAgent = agent; }
+  else { const ed = { action: "c2pa.edited" }; if (agent) ed.softwareAgent = agent; actions.push(ed); }
+  const m = {
+    claim_generator_info: [{ name: "AI-HL-PR label generator", version: VERSION }],
+    assertions: [
+      { label: "c2pa.actions", data: { actions } },
+      {
+        label: "io.github.ai-hl-pr.label",
+        data: {
+          label: PHRASE, version: VERSION, spec: SPEC,
+          involvement: s.inv, tasks: s.tasks, tools: s.tools, review: s.review,
+          acknowledges: s.ack, statement: statement(s),
+        },
+      },
+    ],
+  };
+  if (s.title) m.title = s.title;
+  return JSON.stringify(m, null, 2);
+}
+
+function latex(s) {
+  const lab = s.ack.filter((a) => LABOUR.includes(a));
+  const res = s.ack.filter((a) => !LABOUR.includes(a));
+  const rev = { "edited and verified": "verified", checked: "checked", none: "none" }[s.review];
+  return [
+    "% Preamble (needs aihlpr.sty from the latex/ folder of the repository)",
+    "\\usepackage{aihlpr}",
+    "\\aihlprsetup{",
+    `  kind = {${texEsc(s.kind)}},`,
+    `  involvement = ${s.inv},`,
+    s.tools.length ? `  tools = {${texEsc(listJoin(s.tools))}},` : null,
+    s.tasks.length ? `  tasks = {${texEsc(listJoin(s.tasks))}},` : null,
+    s.parts ? `  parts = {${texEsc(s.parts)}},` : null,
+    s.author ? `  reviewer = {${texEsc(s.author)}},` : null,
+    `  review = ${rev},`,
+    lab.length ? `  labour = {${texEsc(listJoin(lab))}},` : null,
+    res.length ? `  resources = {${texEsc(listJoin(res))}},` : null,
+    "}",
+    "",
+    "% In the document: title page, colophon or acknowledgements",
+    s.variant.id === "label-banner-reversed" ? "\\aihlprbanner[reversed]" : s.variant.id === "label-banner" ? "\\aihlprbanner" : "\\aihlprlabel",
+    "\\aihlprstatement",
+  ].filter((l) => l !== null).join("\n");
+}
+
+function htmlSnippet(s) {
+  const v = s.variant;
+  const h = v.badge ? 20 : v.icon ? 48 : 40;
+  return [
+    `<!-- ${PHRASE} (AI-HL-PR): ${SPEC} -->`,
+    `<figure class="ai-hl-pr" style="margin:1em 0">`,
+    `  <a href="${SPEC}"><img src="${BASE}assets/${v.file}" height="${h}" alt="${esc(alt(s))}"></a>`,
+    `  <figcaption>${esc(statement(s))}</figcaption>`,
+    `</figure>`,
+    `<script type="application/ld+json">`,
+    jsonld(s),
+    `<\/script>`,
+  ].join("\n");
+}
+
+function markdown(s) {
+  const v = s.variant;
+  return [
+    `[![${alt(s)}](${BASE}assets/${v.file})](${SPEC})`,
+    "",
+    `> ${statement(s)}`,
+  ].join("\n");
+}
+
+function meta(s) {
+  return [
+    `<meta name="ai-hl-pr" content="${esc(PHRASE)}">`,
+    `<meta name="ai-hl-pr:involvement" content="${s.inv}">`,
+    s.tools.length ? `<meta name="ai-hl-pr:tools" content="${esc(s.tools.join("; "))}">` : null,
+    `<meta name="ai-hl-pr:spec" content="${SPEC}">`,
+  ].filter(Boolean).join("\n");
+}
+
+function wp(s) {
+  const a = [`involvement="${s.inv}"`, `variant="${s.variant.id.replace("label-", "")}"`];
+  if (s.tools.length) a.push(`tools="${s.tools.join("; ").replace(/"/g, "")}"`);
+  if (s.tasks.length) a.push(`tasks="${listJoin(s.tasks)}"`);
+  return `[aihlpr ${a.join(" ")}]`;
+}
+
+const TABS = [
+  { id: "statement", name: "Statement", hint: "Paste into acknowledgements, a colophon, a caption or an author note.", fn: statement },
+  { id: "alt", name: "Alt text", hint: "Use as the alt attribute of the label image.", fn: alt },
+  { id: "html", name: "HTML", hint: "Label, caption and JSON-LD metadata in one block. The image is served from the project's GitHub Pages; you can also host the SVG yourself.", fn: htmlSnippet },
+  { id: "md", name: "Markdown", hint: "For README files, Quarto, Obsidian or any Markdown site.", fn: markdown },
+  { id: "latex", name: "LaTeX", hint: "Needs aihlpr.sty from the latex/ folder of the repository. It also writes the disclosure into the PDF's metadata when hyperref is loaded.", fn: latex },
+  { id: "wp", name: "WordPress", hint: "Shortcode for the AI-HL-PR WordPress plugin (wordpress/ folder of the repository).", fn: wp },
+  { id: "jsonld", name: "JSON-LD", hint: "Machine-readable metadata: schema.org plus the AI-HL-PR terms defined in METADATA.md. Put it in a <script type=\"application/ld+json\"> block.", fn: jsonld },
+  { id: "c2pa", name: "C2PA", hint: "Manifest definition for images, video and PDFs. Sign it into a file with c2patool: c2patool input.jpg -m manifest.json -o output.jpg", fn: c2pa },
+  { id: "meta", name: "Meta", hint: "Lightweight tags for the <head> of a web page.", fn: meta },
+];
+let tab = "statement";
+const tabsEl = $("tabs");
+TABS.forEach((t) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.role = "tab"; b.textContent = t.name; b.dataset.id = t.id;
+  b.addEventListener("click", () => { tab = t.id; render(); });
+  tabsEl.appendChild(b);
+});
+
+function render() {
+  const s = state();
+  const pv = $("preview");
+  pv.className = "labelbox" + (s.variant.badge ? " badge" : "");
+  pv.innerHTML = LABELS[s.variant.id];
+  const svg = pv.querySelector("svg");
+  svg.setAttribute("aria-label", alt(s));
+  svg.removeAttribute("width"); svg.removeAttribute("height");
+  if (s.variant.icon) svg.style.height = "80px";
+  $("previewStatement").textContent = statement(s);
+  const t = TABS.find((x) => x.id === tab);
+  [...tabsEl.children].forEach((b) => b.setAttribute("aria-selected", b.dataset.id === tab));
+  $("hint").textContent = t.hint;
+  $("code").textContent = t.fn(s);
+  $("copied").textContent = "";
+}
+
+document.getElementById("f").addEventListener("input", render);
+document.getElementById("f").addEventListener("change", render);
+
+function download(name, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function svgText(s) {
+  return LABELS[s.variant.id].replace(/aria-label="[^"]*"/, `aria-label="${esc(alt(s))}"`);
+}
+$("dlSvg").addEventListener("click", () => {
+  const s = state();
+  download(`AI-HL-PR-${s.variant.id}.svg`, new Blob([svgText(s)], { type: "image/svg+xml" }));
+});
+$("dlPng").addEventListener("click", () => {
+  const s = state();
+  const img = new Image();
+  img.onload = () => {
+    const scale = s.variant.badge ? 8 : 4;
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth * scale; c.height = img.naturalHeight * scale;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob((b) => download(`AI-HL-PR-${s.variant.id}.png`, b), "image/png");
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText(s));
+});
+$("dlTxt").addEventListener("click", () => {
+  const s = state();
+  download("AI-HL-PR-statement.txt", new Blob([statement(s) + "\n\n" + SPEC + "\n"], { type: "text/plain" }));
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("code").textContent); $("copied").textContent = "Copied"; }
+  catch (e) {
+    const r = document.createRange(); r.selectNodeContents($("code"));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    $("copied").textContent = "Selected: press Ctrl/Cmd+C";
+  }
+});
+
+render();
+</script>
+</body>
+</html>
