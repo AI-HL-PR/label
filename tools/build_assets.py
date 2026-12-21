@@ -130,12 +130,26 @@ def eu_icon_files():
 
 
 def eu_icons():
-    import base64
+    """Resized copies of the Commission's icons for the generator page, with
+    their real proportions (the icons are wide, not square)."""
+    import base64, io
+    from PIL import Image
     out = {}
     for (kind, colour), path in eu_icon_files().items():
-        mime = "image/svg+xml" if path.endswith(".svg") else "image/png"
-        with open(path, "rb") as fh:
-            out[f"{kind}|{colour}"] = f"data:{mime};base64," + base64.b64encode(fh.read()).decode()
+        if path.endswith(".svg"):
+            with open(path, "rb") as fh:
+                data = fh.read()
+            out[f"{kind}|{colour}"] = {"src": "data:image/svg+xml;base64," + base64.b64encode(data).decode(),
+                                       "w": None, "h": None}
+            continue
+        im = Image.open(path).convert("RGBA")
+        h = 400
+        w = round(im.width * h / im.height)
+        im = im.resize((w, h), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+        out[f"{kind}|{colour}"] = {"src": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode(),
+                                   "w": w, "h": h}
     return out
 
 
@@ -208,7 +222,13 @@ def main():
         os.makedirs(os.path.join(wp, "eu"))
         for (kind, colour), path in eu_files.items():
             ext = os.path.splitext(path)[1]
-            shutil.copy(path, os.path.join(wp, "eu", f"eu-ai-{kind}-{colour.replace(' transparent', '-50')}{ext}"))
+            dest = os.path.join(wp, "eu", f"eu-ai-{kind}-{colour.replace(' transparent', '-50')}{ext}")
+            if ext == ".png":   # web copies: 200 px tall is plenty at label sizes
+                from PIL import Image
+                im = Image.open(path)
+                im.resize((round(im.width * 200 / im.height), 200), Image.LANCZOS).save(dest)
+            else:
+                shutil.copy(path, dest)
             if colour == "black":   # LaTeX uses the black icons; PNG works in all engines
                 shutil.copy(path, os.path.join(ROOT, "latex", f"eu-ai-{kind}{ext}"))
     print("copied assets into wordpress plugin", "(with EU icons)" if eu_files else "")

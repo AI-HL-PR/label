@@ -234,7 +234,7 @@
   .combo.badge .lab svg { width: auto; height: 30px; }
   .combo.icon .lab svg { width: auto; height: 90px; }
   .combo .euicon { flex: none; display: flex; align-items: center; }
-  .combo .euicon img, .combo .euicon .slot { height: var(--eu-h, 64px); width: auto; display: block; }
+  .combo .euicon img, .combo .euicon .slot { height: var(--eu-h, 64px); width: auto; max-width: 100%; display: block; }
   .slot { aspect-ratio: 1; border: 2px dashed #000; display: grid; place-content: center; text-align: center; font: 700 0.7rem/1.2 var(--sans); padding: 4px; color: var(--ink); background: var(--paper); }
   .stage.dark .slot { border-color: #fff; color: #fff; background: transparent; }
   .statement { margin: 22px 0 0; font-size: 1rem; max-width: 72ch; }
@@ -607,7 +607,7 @@ function checker() {
 // ---- Preview ----
 function euMarkup(s) {
   const key = `${s.euKind}|${s.euColour}`;
-  if (EU_ICONS && EU_ICONS[key]) return `<img src="${EU_ICONS[key]}" alt="${EU_ALT[s.euKind]}">`;
+  if (EU_ICONS && EU_ICONS[key]) return `<img src="${EU_ICONS[key].src}" alt="${EU_ALT[s.euKind]}">`;
   return `<span class="slot" role="img" aria-label="Placeholder for the EU icon: ${EU_NAME[s.euKind]}">EU icon<br>“${EU_NAME[s.euKind]}”</span>`;
 }
 
@@ -662,10 +662,11 @@ function combinedSvg(s) {
   if (!s.eu || !(EU_ICONS && EU_ICONS[key])) return lab;
   const vb = lab.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
   const lw = parseFloat(vb[1]), lh = parseFloat(vb[2]);
-  const gap = lh * 0.12, ew = lh;
+  const ic = EU_ICONS[key];
+  const gap = lh * 0.12, ew = ic.w && ic.h ? lh * ic.w / ic.h : lh;
   const inner = lab.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ew + gap + lw} ${lh}" width="${Math.round((ew + gap + lw) * 120 / lh)}" height="120" role="img" aria-label="${esc(EU_ALT[s.euKind] + ". " + alt(s))}">`
-    + `<image href="${EU_ICONS[key]}" x="0" y="0" width="${ew}" height="${lh}" preserveAspectRatio="xMidYMid meet"/>`
+    + `<image href="${ic.src}" x="0" y="0" width="${ew}" height="${lh}" preserveAspectRatio="xMidYMid meet"/>`
     + `<svg x="${ew + gap}" y="0" width="${lw}" height="${lh}" viewBox="0 0 ${lw} ${lh}">${inner}</svg></svg>`;
 }
 const outName = (s, ext) => `AI-HL-PR-${s.eu ? "EU-" + s.euKind + "-" : ""}${fid(s.variant)}.${ext}`;
